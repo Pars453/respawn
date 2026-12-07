@@ -697,12 +697,12 @@ let ZONE={x:1300,y:900},MOD=0,crT=0,supplyDone=false,deathOrder=0,player,bots=[]
 let arenaSocket=null,arenaOnline=false,arenaSide=0,arenaInfo=null,lastNetAt=0,queueTick=null,queueStartedAt=0,queueWaitMs=12000,queuePlayers=1;
 const ATTACK_SCALE=.7;
 const KITS={nova:{ammo:4,reload:1050,range:470,speed:10,pattern:'fan'},bramble:{ammo:3,reload:1450,range:125,speed:7,pattern:'melee'},zip:{ammo:5,reload:1150,range:300,speed:11,pattern:'dash'},ember:{ammo:3,reload:1500,range:720,speed:15,pattern:'sniper'},frost:{ammo:4,reload:1300,range:440,speed:8,pattern:'lob-ice'},rook:{ammo:3,reload:1650,range:400,speed:6,pattern:'lob-shell'},volt:{ammo:5,reload:1250,range:390,speed:12,pattern:'chain'},mako:{ammo:4,reload:1350,range:155,speed:8,pattern:'sweep'},wisp:{ammo:4,reload:1450,range:520,speed:9,pattern:'orb'},atlas:{ammo:3,reload:1750,range:145,speed:7,pattern:'crush'},riff:{ammo:5,reload:1250,range:510,speed:13,pattern:'burst'},lyra:{ammo:4,reload:1450,range:460,speed:8,pattern:'lob-vine'}};
-function fighter(team,type,x,y,side=0){const h=H[type]||H.nova,k=KITS[type]||KITS.nova;return{team,type,x,y,side,r:24,hp:h.hp,max:h.hp,speed:h.speed,damage:h.damage,rate:h.rate,lastShot:0,face:0,skill:0,respawn:0,flash:0,brain:0,goal:null,ammo:k.ammo,maxAmmo:k.ammo,reload:0,shield:0,slow:0,power:0,deadHandled:false,vx:0,vy:0,charge:0,buffTime:0,buffSpeed:1,buffDamage:1,buffRate:1}}
+function fighter(team,type,x,y,side=0){const h=H[type]||H.nova,k=KITS[type]||KITS.nova;return{team,type,x,y,side,aiSeed:((side+1)*2654435761)>>>0,r:24,hp:h.hp,max:h.hp,speed:h.speed,damage:h.damage,rate:h.rate,lastShot:0,face:0,skill:0,respawn:0,flash:0,brain:0,goal:null,ammo:k.ammo,maxAmmo:k.ammo,reload:0,shield:0,slow:0,power:0,deadHandled:false,vx:0,vy:0,charge:0,buffTime:0,buffSpeed:1,buffDamage:1,buffRate:1}}
 function spawnPoint(side){const inset=105,perimeter=2*((WW-2*inset)+(WH-2*inset)),d=(side%10)/10*perimeter,w=WW-2*inset,h=WH-2*inset;if(d<w)return{x:inset+d,y:inset};if(d<w+h)return{x:WW-inset,y:inset+d-w};if(d<2*w+h)return{x:WW-inset-(d-w-h),y:WH-inset};return{x:inset,y:WH-inset-(d-2*w-h)}}
 function findSafeSpawn(side,occupied=[]){const base=spawnPoint(side),candidates=[];for(let y=42;y<=WH-42;y+=36)for(let x=42;x<=WW-42;x+=36)candidates.push({x,y,d:Math.hypot(x-base.x,y-base.y)});candidates.sort((a,b)=>a.d-b.d);for(const p of candidates){if(mapCircleBlocked(p.x,p.y,29))continue;if(occupied.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<58))continue;return{x:p.x,y:p.y}}return{x:base.x,y:base.y}}
-function buildWorld(){crT=0;supplyDone=false;deathOrder=0;MOD=(randomSeed>>>0)%3;ZONE={x:WW/2+fr(-250,250),y:WH/2+fr(-180,180)};rocks=[];for(let i=0;i<29;i++){let x=rand(150,WW-150),y=rand(150,WH-150);if(Math.hypot(x-WW/2,y-WH/2)<220||Array.from({length:10},(_,side)=>spawnPoint(side)).some(sp=>Math.hypot(x-sp.x,y-sp.y)<125))continue;rocks.push({x,y,w:rand(55,120),h:rand(48,100),type:i%3})}shards=[];powerBoxes=[];const nb=MOD===1?22:18;for(let i=0;i<nb;i++)spawnPowerBox(null,null,i<6)}
-function spawnShard(){let p;for(let n=0;n<40;n++){p={x:rand(75,WW-75),y:rand(75,WH-75)};if(!rocks.some(r=>Math.abs(p.x-r.x)<r.w/2+35&&Math.abs(p.y-r.y)<r.h/2+35)&&!powerBoxes.some(r=>Math.abs(p.x-r.x)<35&&Math.abs(p.y-r.y)<35))break}shards.push({...p,spin:rand(0,6)})}
-function spawnPowerBox(x,y,rich){for(let n=0;n<35;n++){const p=rich?{x:clamp(ZONE.x+fr(-380,380),180,WW-180),y:clamp(ZONE.y+fr(-280,280),180,WH-180)}:x==null?{x:rand(180,WW-180),y:rand(180,WH-180)}:{x,y};if(!rocks.some(r=>Math.abs(p.x-r.x)<r.w/2+34&&Math.abs(p.y-r.y)<r.h/2+34)&&!powerBoxes.some(r=>Math.hypot(p.x-r.x,p.y-r.y)<58)&&!mapCircleBlocked(p.x,p.y,23)&&Array.from({length:10},(_,side)=>spawnPoint(side)).every(sp=>Math.hypot(p.x-sp.x,p.y-sp.y)>125)){powerBoxes.push({...p,hp:55,maxHp:55,rich:!!rich});return}}}
+function buildWorld(){crT=0;supplyDone=false;deathOrder=0;MOD=(randomSeed>>>0)%3;ZONE={x:WW/2+rand(-250,250),y:WH/2+rand(-180,180)};rocks=[];for(let i=0;i<29;i++){let x=rand(150,WW-150),y=rand(150,WH-150);if(Math.hypot(x-WW/2,y-WH/2)<220||Array.from({length:10},(_,side)=>spawnPoint(side)).some(sp=>Math.hypot(x-sp.x,y-sp.y)<125))continue;rocks.push({x,y,w:rand(55,120),h:rand(48,100),type:i%3})}shards=[];powerBoxes=[];const nb=MOD===1?22:18;for(let i=0;i<nb;i++)spawnPowerBox(null,null,i<6)}
+function spawnShard(){let p;for(let n=0;n<40;n++){p={x:rand(75,WW-75),y:rand(75,WH-75)};if(!rocks.some(r=>Math.abs(p.x-r.x)<r.w/2+35&&Math.abs(p.y-r.y)<r.h/2+35)&&!powerBoxes.some(r=>Math.abs(p.x-r.x)<35&&Math.abs(p.y-r.y)<35))break}shards.push({...p,spin:fr(0,6)})}
+function spawnPowerBox(x,y,rich){for(let n=0;n<35;n++){const p=rich?{x:clamp(ZONE.x+rand(-380,380),180,WW-180),y:clamp(ZONE.y+rand(-280,280),180,WH-180)}:x==null?{x:rand(180,WW-180),y:rand(180,WH-180)}:{x,y};if(!rocks.some(r=>Math.abs(p.x-r.x)<r.w/2+34&&Math.abs(p.y-r.y)<r.h/2+34)&&!powerBoxes.some(r=>Math.hypot(p.x-r.x,p.y-r.y)<58)&&!mapCircleBlocked(p.x,p.y,23)&&Array.from({length:10},(_,side)=>spawnPoint(side)).every(sp=>Math.hypot(p.x-sp.x,p.y-sp.y)>125)){powerBoxes.push({...p,hp:55,maxHp:55,rich:!!rich});return}}}
 function reset(info){
  arenaInfo=info||arenaInfo;arenaOnline=!!arenaInfo;arenaSide=arenaInfo?arenaInfo.side:0;randomSeed=(arenaInfo&&arenaInfo.seed?arenaInfo.seed:1)>>>0;scores=Array(10).fill(0);time=150;shots=[];powerBoxes=[];fx=[];gdec=null;shake=0;
  buildWorld();
@@ -743,7 +743,7 @@ function fire(e,x,y){
    const dx=target.x-e.x,dy=target.y-e.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx),diff=Math.atan2(Math.sin(ang-a),Math.cos(ang-a));
    if(d<=range&&Math.abs(diff)<=halfAngle){target.hp-=damage*power;target.flash=180;hitFx(target,{team:e.side,damage:damage*power});if(knock&&d>0)move(target,dx/d,dy/d,knock);if(target.hp<=0){scores[e.side]=(scores[e.side]||0)+1;eliminate(target)}hits++}
   }
-  for(let i=powerBoxes.length-1;i>=0;i--){const b=powerBoxes[i],dx=b.x-e.x,dy=b.y-e.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx),diff=Math.atan2(Math.sin(ang-a),Math.cos(ang-a));if(d<=range+22&&Math.abs(diff)<=halfAngle){b.hp-=damage*power;boxFx(b,{team:e.side});if(b.hp<=0){shards.push({x:b.x,y:b.y,spin:rand(0,6)});powerBoxes.splice(i,1)}}}
+  for(let i=powerBoxes.length-1;i>=0;i--){const b=powerBoxes[i],dx=b.x-e.x,dy=b.y-e.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx),diff=Math.atan2(Math.sin(ang-a),Math.cos(ang-a));if(d<=range+22&&Math.abs(diff)<=halfAngle){b.hp-=damage*power;boxFx(b,{team:e.side});if(b.hp<=0){shards.push({x:b.x,y:b.y,spin:fr(0,6)});powerBoxes.splice(i,1)}}}
   fx.push({k:'ring',x:e.x+Math.cos(a)*range*.55,y:e.y+Math.sin(a)*range*.55,r:range*.55,t:0,d:260,c:'#f4d18b'});return hits;
  };
  switch(k.pattern){
@@ -753,7 +753,7 @@ function fire(e,x,y){
   const sx=e.x,sy=e.y,steps=12,travel=118;
   for(let i=0;i<steps;i++){const nx=clamp(e.x+Math.cos(a)*travel/steps,e.r,WW-e.r),ny=clamp(e.y+Math.sin(a)*travel/steps,e.r,WH-e.r);if(mapCircleBlocked(nx,ny,e.r))break;e.x=nx;e.y=ny}
   for(const target of [player,...remotePlayers,...bots])if(target&&target!==e&&target.hp>0&&target.side!==e.side&&segmentCircleHit(sx,sy,e.x,e.y,target.x,target.y,target.r+30)){target.hp-=e.damage*1.45*power;target.flash=180;hitFx(target,{team:e.side,damage:e.damage*1.45*power});if(target.hp<=0){scores[e.side]=(scores[e.side]||0)+1;eliminate(target)}}
-  for(let i=powerBoxes.length-1;i>=0;i--){const b=powerBoxes[i];if(segmentRectHit(sx,sy,e.x,e.y,{x:b.x,y:b.y,w:38,h:38},24)){b.hp-=e.damage*1.45*power;boxFx(b,{team:e.side});if(b.hp<=0){shards.push({x:b.x,y:b.y,spin:rand(0,6)});powerBoxes.splice(i,1)}}}
+  for(let i=powerBoxes.length-1;i>=0;i--){const b=powerBoxes[i];if(segmentRectHit(sx,sy,e.x,e.y,{x:b.x,y:b.y,w:38,h:38},24)){b.hp-=e.damage*1.45*power;boxFx(b,{team:e.side});if(b.hp<=0){shards.push({x:b.x,y:b.y,spin:fr(0,6)});powerBoxes.splice(i,1)}}}
   fx.push({k:'ring',x:e.x,y:e.y,r:46,t:0,d:300,c:'#f5d27a'});break
  }
  case'sniper':add(a,k.speed,e.damage*1.9,'heavy',{pierce:3});break;
@@ -765,7 +765,7 @@ function fire(e,x,y){
  case'chain':{
   let origin=e,remaining=allE().filter(q=>q&&q!==e&&q.hp>0&&q.side!==e.side),hit=[];
   for(let i=0;i<3&&remaining.length;i++){remaining.sort((u,v)=>dist(origin,u)-dist(origin,v));const q=remaining.shift();if(dist(origin,q)>k.range)break;const dealt=e.damage*(1-i*.2)*power*(q.shield>0?.55:1);q.hp-=dealt;q.flash=180;hitFx(q,{team:e.side,damage:dealt});fx.push({k:'ring',x:q.x,y:q.y,r:28,t:0,d:220,c:'#f5ec8b'});if(q.hp<=0){scores[e.side]=(scores[e.side]||0)+1;if(e===player&&arenaOnline)daily.kills=(daily.kills||0)+1;eliminate(q)}origin=q;hit.push(q)}
-  for(let i=powerBoxes.length-1;i>=0;i--){const b=powerBoxes[i];if(dist(e,b)<k.range&&remaining.length===0){b.hp-=e.damage*power;if(b.hp<=0){shards.push({x:b.x,y:b.y,spin:rand(0,6)});powerBoxes.splice(i,1)}break}}
+  for(let i=powerBoxes.length-1;i>=0;i--){const b=powerBoxes[i];if(dist(e,b)<k.range&&remaining.length===0){b.hp-=e.damage*power;if(b.hp<=0){shards.push({x:b.x,y:b.y,spin:fr(0,6)});powerBoxes.splice(i,1)}break}}
   break
  }
  case'sweep':melee(142,.72,e.damage*1.2,80);break;
@@ -827,12 +827,13 @@ function zoneR(){const zs=ZS();if(time>=zs)return 1950;return 1950+(230-1950)*cl
 function zoneOut(e,pad=0){return zoneR()<1950&&Math.hypot(e.x-ZONE.x,e.y-ZONE.y)>zoneR()-pad}
 function dropBox(b){const n=(b.rich||MOD===1)?2:1;for(let i=0;i<n;i++)shards.push({x:b.x+(i?14:0),y:b.y+(i?8:0),spin:fr(0,6)})}
 function worldTick(dt){const R=zoneR();if(R<1950){const dps=14+26*clamp((ZS()-time)/(ZS()-ZE()),0,1);for(const e of allE())if(e.hp>0&&Math.hypot(e.x-ZONE.x,e.y-ZONE.y)>R){e.hp-=dps*dt/1000;e.flash=Math.max(e.flash||0,60);if(e.hp<=0)eliminate(e)}}
- crT+=dt;if(crT>11000){crT=0;if(powerBoxes.length<14)spawnPowerBox(null,null,fr(0,1)<.35)}
+ crT+=dt;if(crT>11000){crT=0;if(powerBoxes.length<14)spawnPowerBox(null,null,MOD===1)}
  if(!supplyDone&&time<=100){supplyDone=true;for(let i=0;i<5;i++){const a=i*TAU/5,x=ZONE.x+Math.cos(a)*70,y=ZONE.y+Math.sin(a)*70;if(!mapCircleBlocked(x,y,14))shards.push({x,y,spin:fr(0,6)})}fx.push({k:'num',x:player.x,y:player.y-90,t:0,d:1800,v:'SUPPLY DROP AT THE CENTER',c:'#c58bff',big:1})}
  let m='';if(150-time<6)m='MODIFIER: '+MODN[MOD];else if(time>ZS()&&time<=ZS()+10)m='STORM CLOSING IN '+Math.ceil(time-ZS())+'s - HEAD TO THE CENTER';else if(time<=ZE())m='FINAL CIRCLE';else if(time<=ZS())m=player&&zoneOut(player)?'YOU ARE IN THE STORM!':'STORM CLOSING';phaseEl.textContent=m;phaseEl.style.display=m?'block':'none'}
 const phaseEl=document.createElement('div');phaseEl.style.cssText='position:absolute;left:50%;top:92px;transform:translateX(-50%);z-index:76;padding:6px 14px;border-radius:10px;background:#7d1d2ccc;border:2px solid #ffb1a8;color:#fff;font:900 12px system-ui;letter-spacing:1px;display:none;pointer-events:none;white-space:nowrap';document.querySelector('.stage').appendChild(phaseEl);
 function nearestEnemy(e){return [player,...remotePlayers,...bots].filter(o=>o&&o!==e&&o.side!==e.side&&o.hp>0).sort((a,b)=>dist(e,a)-dist(e,b))[0]}
-function BOTX(e,dt,foe){if(e.un>0){e.un-=dt;move(e,Math.cos(e.ua),Math.sin(e.ua),dt);return true}e.sk=(e.sk||0)+dt;if(e.sk>650){const moved=Math.hypot(e.x-(e.lx??e.x),e.y-(e.ly??e.y));e.lx=e.x;e.ly=e.y;e.sk=0;if(moved<9&&!(foe&&dist(e,foe)<260)){e.un=600;e.ua=fr(0,TAU)}}return false}
+function aiRand(e){e.aiSeed=(Math.imul(e.aiSeed||((e.side+1)*2654435761>>>0),1664525)+1013904223)>>>0;return e.aiSeed/4294967296}
+function BOTX(e,dt,foe){if(e.un>0){e.un-=dt;move(e,Math.cos(e.ua),Math.sin(e.ua),dt);return true}e.sk=(e.sk||0)+dt;if(e.sk>650){const moved=Math.hypot(e.x-(e.lx??e.x),e.y-(e.ly??e.y));e.lx=e.x;e.ly=e.y;e.sk=0;if(moved<9){e.un=520;e.ua=foe&&dist(e,foe)<320?Math.atan2(e.y-foe.y,e.x-foe.x)+(aiRand(e)<.5?-.75:.75):aiRand(e)*TAU}}return false}
 function ai(e,dt){
  if(e.hp<=0)return;
  const all=[player,...remotePlayers,...bots].filter(o=>o&&o!==e&&o.hp>0&&o.side!==e.side&&!hiddenFrom(e,o));
@@ -874,21 +875,21 @@ function ai(e,dt){
  }
  if(goalType==='fight'&&foe){
   const ideal=e.type==='bramble'||e.type==='mako'?Math.min(125,range*.78):e.type==='ember'?range*.78:e.type==='rook'?range*.68:range*.62;
-  const visible=!blocked(e,foe),low=health<.32;
+  const visible=kit.pattern==='lob-ice'||kit.pattern==='lob-shell'||kit.pattern==='lob-vine'||!blocked(e,foe),low=health<.32;
   const lead=clamp(fd/Math.max(kit.speed,1),2,16);
   e.face=Math.atan2(foe.y+foe.vy*lead-e.y,foe.x+foe.vx*lead-e.x);
   let mx=0,my=0;
   if(low&&fd<range*.85){mx-=dx/d;my-=dy/d}
   else if(fd>ideal+30){mx+=dx/d;my+=dy/d}
   else if(fd<ideal-35){mx-=dx/d;my-=dy/d}
-  if(e.aiStrafeTime==null||e.aiStrafeTime<=0){e.aiStrafe=Math.random()<.5?-1:1;e.aiStrafeTime=650+Math.random()*650}
+  if(e.aiStrafeTime==null||e.aiStrafeTime<=0){e.aiStrafe=aiRand(e)<.5?-1:1;e.aiStrafeTime=650+aiRand(e)*650}
   e.aiStrafeTime-=dt;
   if(fd<range*1.12){mx+=(-dy/d)*e.aiStrafe*.72;my+=(dx/d)*e.aiStrafe*.72}
   if(bestDanger>0){mx+=dodgeX*1.65;my+=dodgeY*1.65}
   if(mx||my)move(e,mx,my,dt);
   if(visible&&fd<range*1.08){
    const spread=fd>range*.75?3:1.4;
-   fire(e,foe.x+foe.vx*lead+(Math.random()-.5)*spread,foe.y+foe.vy*lead+(Math.random()-.5)*spread);
+   fire(e,foe.x+foe.vx*lead+(aiRand(e)-.5)*spread,foe.y+foe.vy*lead+(Math.random()-.5)*spread);
   }
   if(e.charge>=100&&fd<Math.min(390,range*.9))special(e);
  }else{
@@ -906,7 +907,7 @@ function ai(e,dt){
  if(e.slow>0)e.slow=Math.max(0,e.slow-dt);
 }
 function collect(e){for(let i=shards.length-1;i>=0;i--)if(dist(e,shards[i])<e.r+15){e.power=(e.power||0)+1;e.collected=(e.collected||0)+1;e.max+=14;e.hp=Math.min(e.max,e.hp+14);if(e===player)daily.cubes=(daily.cubes||0)+1;shards.splice(i,1)}}
-function dropPowerCubes(e){if(e.deadHandled)return;e.deadHandled=true;killFx(e);const count=Math.min(12,e.power||0);for(let i=0;i<count;i++){const a=i*Math.PI*2/Math.max(1,count),r=12+(i%3)*8;shards.push({x:clamp(e.x+Math.cos(a)*r,25,WW-25),y:clamp(e.y+Math.sin(a)*r,25,WH-25),spin:rand(0,6)})}e.power=0}
+function dropPowerCubes(e){if(e.deadHandled)return;e.deadHandled=true;killFx(e);const count=Math.min(12,e.power||0);for(let i=0;i<count;i++){const a=i*Math.PI*2/Math.max(1,count),r=12+(i%3)*8;shards.push({x:clamp(e.x+Math.cos(a)*r,25,WW-25),y:clamp(e.y+Math.sin(a)*r,25,WH-25),spin:fr(0,6)})}e.power=0}
 function eliminate(e){if(e&&e.hp<=0){if(e.deathOrder==null){e.deathOrder=++deathOrder;e.deathT=time}dropPowerCubes(e)}}
 function update(dt){time=Math.max(0,time-dt/1000);worldTick(dt);let dx=(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0),dy=(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0);if(stick){dx=stick.dx;dy=stick.dy}if(player.hp<=0){eliminate(player)}if(player.hp>0){if(dx||dy)move(player,dx,dy,dt);player.skill=Math.max(0,player.skill-dt);player.flash=Math.max(0,player.flash-dt);if(shooting||mobileAttacking||keys[' '])fire(player,player.x+Math.cos(player.face)*700,player.y+Math.sin(player.face)*700);collect(player)}for(const e of [player,...remotePlayers,...bots]){if(e&&e.attackAnim>0)e.attackAnim=Math.max(0,e.attackAnim-dt);if(e&&e.buffTime>0){e.buffTime=Math.max(0,e.buffTime-dt);if(e.buffTime===0){e.buffSpeed=1;e.buffDamage=1;e.buffRate=1}}if(e&&e.reload>0){e.reload=Math.max(0,e.reload-dt);if(e.reload===0)e.ammo=e.maxAmmo}if(e&&e.shield>0)e.shield=Math.max(0,e.shield-dt);if(e&&e.slow>0)e.slow=Math.max(0,e.slow-dt)}bots.forEach(b=>{ai(b,dt);collect(b)});
 for(const s of shots){if(s.homing){const target=[player,...remotePlayers,...bots].filter(e=>e&&e.hp>0&&e.side!==s.team).sort((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)-Math.hypot(b.x-s.x,b.y-s.y))[0];if(target){const speed=Math.hypot(s.vx,s.vy)||8,ang=Math.atan2(target.y-s.y,target.x-s.x);s.vx=s.vx*.9+Math.cos(ang)*speed*.1;s.vy=s.vy*.9+Math.sin(ang)*speed*.1}}const oldX=s.x,oldY=s.y,newX=s.x+s.vx*dt/16,newY=s.y+s.vy*dt/16,shotR=s.shotType==='heavy'?12:s.shotType==='lob'?14:s.shotType==='spread'?7:5;s.x=newX;s.y=newY;s.life--;const boxHit=powerBoxes.findIndex(b=>segmentRectHit(oldX,oldY,newX,newY,{x:b.x,y:b.y,w:38,h:38},shotR));if(boxHit>=0){const box=powerBoxes[boxHit];box.hp-=s.damage;s.life=0;boxFx(box,s);if(box.hp<=0){dropBox(box);powerBoxes.splice(boxHit,1)}continue}if(s.shotType!=='lob'&&mapSegmentBlocked(oldX,oldY,newX,newY,shotR)){s.life=0;continue}for(const e of [player,...remotePlayers,...bots])if(e&&e.team!==s.team&&e.hp>0&&segmentCircleHit(oldX,oldY,newX,newY,e.x,e.y,e.r+shotR)){e.hp-=s.damage*(e.shield>0?.55:1);e.flash=110;hitFx(e,s);if(s.slow)e.slow=Math.max(e.slow||0,s.slow);if(s.splash)for(const q of [player,...remotePlayers,...bots])if(q&&q.side!==s.team&&q!==e&&q.hp>0&&Math.hypot(q.x-e.x,q.y-e.y)<s.splash){const splashDamage=s.damage*.45*(q.shield>0?.55:1);q.hp-=splashDamage;q.flash=90;hitFx(q,{team:s.team,damage:splashDamage});if(s.slow)q.slow=Math.max(q.slow||0,s.slow);if(q.hp<=0){scores[s.team]=(scores[s.team]||0)+1;if(s.team===arenaSide)daily.kills=(daily.kills||0)+1;eliminate(q)}}if(s.pierce>0){s.pierce--;s.damage*=.72}else{s.life=0}if(e.hp<=0){scores[s.team]=(scores[s.team]||0)+1;if(s.team===arenaSide)daily.kills=(daily.kills||0)+1;eliminate(e);if(s.pierce<=0)break}}}
