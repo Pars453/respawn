@@ -741,7 +741,7 @@ function fire(e,x,y){
   let hits=0;
   for(const target of [player,...remotePlayers,...bots])if(target&&target!==e&&target.hp>0&&target.side!==e.side){
    const dx=target.x-e.x,dy=target.y-e.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx),diff=Math.atan2(Math.sin(ang-a),Math.cos(ang-a));
-   if(d<=range&&Math.abs(diff)<=halfAngle){target.hp-=damage*power;target.flash=180;hitFx(target,{team:e.side,damage:damage*power});if(knock&&d>0)move(target,dx/d,dy/d,knock);if(target.hp<=0){scores[e.side]=(scores[e.side]||0)+1;eliminate(target)}hits++}
+   if(d<=range&&Math.abs(diff)<=halfAngle){const dealt=damage*power*(target.shield>0?.55:1);target.hp-=dealt;target.flash=180;hitFx(target,{team:e.side,damage:dealt});if(knock&&d>0)move(target,dx/d,dy/d,knock);if(target.hp<=0){scores[e.side]=(scores[e.side]||0)+1;eliminate(target)}hits++}
   }
   for(let i=powerBoxes.length-1;i>=0;i--){const b=powerBoxes[i],dx=b.x-e.x,dy=b.y-e.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx),diff=Math.atan2(Math.sin(ang-a),Math.cos(ang-a));if(d<=range+22&&Math.abs(diff)<=halfAngle){b.hp-=damage*power;boxFx(b,{team:e.side});if(b.hp<=0){shards.push({x:b.x,y:b.y,spin:fr(0,6)});powerBoxes.splice(i,1)}}}
   fx.push({k:'ring',x:e.x+Math.cos(a)*range*.55,y:e.y+Math.sin(a)*range*.55,r:range*.55,t:0,d:260,c:'#f4d18b'});return hits;
@@ -752,7 +752,7 @@ function fire(e,x,y){
  case'dash':{
   const sx=e.x,sy=e.y,steps=12,travel=118;
   for(let i=0;i<steps;i++){const nx=clamp(e.x+Math.cos(a)*travel/steps,e.r,WW-e.r),ny=clamp(e.y+Math.sin(a)*travel/steps,e.r,WH-e.r);if(mapCircleBlocked(nx,ny,e.r))break;e.x=nx;e.y=ny}
-  for(const target of [player,...remotePlayers,...bots])if(target&&target!==e&&target.hp>0&&target.side!==e.side&&segmentCircleHit(sx,sy,e.x,e.y,target.x,target.y,target.r+30)){target.hp-=e.damage*1.45*power;target.flash=180;hitFx(target,{team:e.side,damage:e.damage*1.45*power});if(target.hp<=0){scores[e.side]=(scores[e.side]||0)+1;eliminate(target)}}
+  for(const target of [player,...remotePlayers,...bots])if(target&&target!==e&&target.hp>0&&target.side!==e.side&&segmentCircleHit(sx,sy,e.x,e.y,target.x,target.y,target.r+30)){const dealt=e.damage*1.45*power*(target.shield>0?.55:1);target.hp-=dealt;target.flash=180;hitFx(target,{team:e.side,damage:dealt});if(target.hp<=0){scores[e.side]=(scores[e.side]||0)+1;eliminate(target)}}
   for(let i=powerBoxes.length-1;i>=0;i--){const b=powerBoxes[i];if(segmentRectHit(sx,sy,e.x,e.y,{x:b.x,y:b.y,w:38,h:38},24)){b.hp-=e.damage*1.45*power;boxFx(b,{team:e.side});if(b.hp<=0){shards.push({x:b.x,y:b.y,spin:fr(0,6)});powerBoxes.splice(i,1)}}}
   fx.push({k:'ring',x:e.x,y:e.y,r:46,t:0,d:300,c:'#f5d27a'});break
  }
@@ -765,7 +765,7 @@ function fire(e,x,y){
  case'chain':{
   let origin=e,remaining=allE().filter(q=>q&&q!==e&&q.hp>0&&q.side!==e.side),hit=[];
   for(let i=0;i<3&&remaining.length;i++){remaining.sort((u,v)=>dist(origin,u)-dist(origin,v));const q=remaining.shift();if(dist(origin,q)>k.range)break;const dealt=e.damage*(1-i*.2)*power*(q.shield>0?.55:1);q.hp-=dealt;q.flash=180;hitFx(q,{team:e.side,damage:dealt});fx.push({k:'ring',x:q.x,y:q.y,r:28,t:0,d:220,c:'#f5ec8b'});if(q.hp<=0){scores[e.side]=(scores[e.side]||0)+1;if(e===player&&arenaOnline)daily.kills=(daily.kills||0)+1;eliminate(q)}origin=q;hit.push(q)}
-  for(let i=powerBoxes.length-1;i>=0;i--){const b=powerBoxes[i];if(dist(e,b)<k.range&&remaining.length===0){b.hp-=e.damage*power;if(b.hp<=0){shards.push({x:b.x,y:b.y,spin:fr(0,6)});powerBoxes.splice(i,1)}break}}
+  for(let i=powerBoxes.length-1;i>=0;i--){const b=powerBoxes[i];if(dist(e,b)<k.range&&hit.length===0){b.hp-=e.damage*power;if(b.hp<=0){shards.push({x:b.x,y:b.y,spin:fr(0,6)});powerBoxes.splice(i,1)}break}}
   break
  }
  case'sweep':melee(142,.72,e.damage*1.2,80);break;
@@ -839,8 +839,9 @@ function ai(e,dt){
  const all=[player,...remotePlayers,...bots].filter(o=>o&&o!==e&&o.hp>0&&o.side!==e.side&&!hiddenFrom(e,o));
  const kit=KITS[e.type]||KITS.nova,range=kit.range||420,health=e.hp/e.max;
  const enemies=all.map(o=>({o,d:dist(e,o)})).sort((a,b)=>{
-  const sa=a.d+(a.o.hp/a.o.max)*95-(a.o.power||0)*8;
-  const sb=b.d+(b.o.hp/b.o.max)*95-(b.o.power||0)*8;
+  const lob=kit.pattern==='lob-ice'||kit.pattern==='lob-shell'||kit.pattern==='lob-vine';
+  const sa=a.d+(a.o.hp/a.o.max)*95-(a.o.power||0)*8+(!lob&&blocked(e,a.o)?140:0);
+  const sb=b.d+(b.o.hp/b.o.max)*95-(b.o.power||0)*8+(!lob&&blocked(e,b.o)?140:0);
   return sa-sb;
  });
  const foe=enemies.length?enemies[0].o:null,fd=foe?dist(e,foe):Infinity;if(BOTX(e,dt,foe))return;
@@ -874,7 +875,7 @@ function ai(e,dt){
   }
  }
  if(goalType==='fight'&&foe){
-  const ideal=e.type==='bramble'||e.type==='mako'?Math.min(125,range*.78):e.type==='ember'?range*.78:e.type==='rook'?range*.68:range*.62;
+  const ideal=['bramble','mako','atlas'].includes(e.type)?Math.min(e.type==='atlas'?112:125,range*.82):['ember','frost','rook','lyra'].includes(e.type)?range*.76:range*.62;
   const visible=kit.pattern==='lob-ice'||kit.pattern==='lob-shell'||kit.pattern==='lob-vine'||!blocked(e,foe),low=health<.32;
   const lead=clamp(fd/Math.max(kit.speed,1),2,16);
   e.face=Math.atan2(foe.y+foe.vy*lead-e.y,foe.x+foe.vx*lead-e.x);
