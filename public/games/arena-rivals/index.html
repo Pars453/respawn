@@ -459,6 +459,26 @@ html,body{overscroll-behavior:none;overflow-x:hidden}
  #home .lobby-bottom-nav button b{font-size:8px}
 }
 
+
+/* Put fighter selection near the top so it is visible without scrolling past the showcase */
+@media(min-width:761px){
+ #home .fighter-dock{order:2!important;margin:8px auto 10px!important}
+ #home .feature{order:3!important;min-height:250px!important}
+ #home .battle-dock{order:4!important}
+ #home .hero-stage{height:clamp(230px,34vh,340px)!important}
+ #home .hero-art{max-height:340px!important}
+}
+@media(max-width:760px){
+ #home .fighter-dock{order:2!important;margin:8px auto!important}
+ #home .lobby-side-left{order:3!important}
+ #home .lobby-side-right{order:4!important}
+ #home .feature{order:5!important}
+ #home .battle-dock{order:6!important}
+ #home .hero-stage{height:clamp(180px,25vh,230px)!important}
+ #home .hero-art{height:100%!important;max-height:230px!important}
+ #home #brawlerGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+
 /* Keep the complete fighter roster visible in the main lobby */
 #home{overflow:visible!important}
 #home .home-inner{height:auto!important;overflow:visible!important}
