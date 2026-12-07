@@ -94,6 +94,7 @@ let waiting = null;                                   // Clash of Vikings queue
 const ARENA_WAIT_MS = 12000;
 const ARENA_MAX_PLAYERS = 10;
 const ARENA_FIGHTERS = new Set(['nova','bramble','zip','ember','frost','rook','volt','mako','wisp','atlas','riff','lyra']);
+const ARENA_BOT_FIGHTERS = ['nova','bramble','zip','ember','frost','rook','volt','mako','wisp','atlas','riff','lyra'];
 let arenaWaiting = [];
 let arenaQueueTimer = null;
 
@@ -295,7 +296,7 @@ function startArenaMatch(players) {
     const p = match.players[side];
     return p
       ? { name: p.arenaName, fighter: p.arenaFighter, side, bot: false }
-      : { name: ['Guard','Scout','Ranger','Vanguard','Striker'][side % 5] + ' Bot', fighter: ['nova','bramble','zip','ember','frost','rook','volt','mako','wisp','atlas','riff','lyra'][side % 12], side, bot: true };
+      : { name: ['Guard','Scout','Ranger','Vanguard','Striker'][side % 5] + ' Bot', fighter: ARENA_BOT_FIGHTERS[(side + (match.seed % ARENA_BOT_FIGHTERS.length)) % ARENA_BOT_FIGHTERS.length], side, bot: true };
   });
   match.players.forEach((p, side) => p.send({
     t: 'arena_start', matchId: match.id, seed: match.seed, side,
