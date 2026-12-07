@@ -500,6 +500,155 @@ html,body{overscroll-behavior:none;overflow-x:hidden}
 .arena-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.arena-panel-head h2{font-size:27px;margin:2px 0}.arena-panel-close{width:38px;height:38px;border:2px solid #b77a2c;border-radius:9px;background:#ffe8a0;color:#70451f;font-size:18px;font-weight:900}
 .panel-intro{font-size:12px;color:#77583c;margin:0 0 14px}.panel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.panel-tile{padding:12px;background:#fff7d9;border:2px solid #e3b75a;border-radius:11px;min-width:0}.panel-tile strong{display:block;color:#6d3b23;font-size:13px}.panel-tile small{display:block;color:#806344;font-size:10px;margin-top:4px}.panel-tile .panel-action{margin-top:9px}.panel-action{border:2px solid #a76b2b;border-radius:8px;background:linear-gradient(#ffe36a,#f3ad35);color:#674019;padding:8px 11px;font-weight:900;font-size:11px}.panel-action:disabled{opacity:.48;cursor:not-allowed}.panel-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid #cfa34d}.panel-row:last-child{border:0}.panel-row strong{display:block;font-size:13px}.panel-row small{display:block;color:#806344;font-size:10px;margin-top:3px}.panel-meter{height:7px;background:#ddc78f;border-radius:10px;overflow:hidden;margin-top:7px}.panel-meter i{display:block;height:100%;background:#4b9d65;border-radius:10px}.panel-input{width:100%;padding:11px;border:2px solid #c28c34;border-radius:8px;background:#fff9e7;color:#39291b;font:inherit;font-weight:800;margin:7px 0}.panel-note{padding:10px;background:#fff7d9;border:1px solid #e3b75a;border-radius:9px;color:#806344;font-size:11px;margin-top:12px}.panel-fighter{display:flex;flex-direction:column;gap:5px}.panel-fighter .rarity{font-size:9px;color:#8b622e;font-weight:900;letter-spacing:.7px}.panel-fighter.selected{border-color:#d85b4c;background:#ffebcf}
 @media(max-width:600px){.arena-panel{padding:8px}.arena-panel-card{padding:15px;max-height:88vh}.arena-panel-head h2{font-size:23px}.panel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel-tile{padding:9px}}
+
+/* Clean, structured Arena Rivals main menu */
+#home{
+ height:auto!important;max-height:none!important;min-height:calc(100svh - 62px);
+ overflow:visible!important;
+ background:
+  radial-gradient(ellipse at 50% 0%,#263d4b 0%,transparent 58%),
+  linear-gradient(145deg,#111c25 0%,#172630 52%,#202d32 100%)!important;
+ color:#f4f0e6;
+}
+#home:before{opacity:.12!important;background-image:linear-gradient(90deg,#ffffff08 1px,transparent 1px),linear-gradient(#ffffff08 1px,transparent 1px)!important;background-size:36px 36px!important}
+#home .home-inner{
+ width:min(1160px,calc(100% - 44px))!important;max-width:1160px!important;
+ min-height:0!important;height:auto!important;margin:0 auto!important;padding:18px 0 30px!important;
+ display:flex!important;flex-direction:column!important;gap:16px!important;
+}
+#home .homebar{
+ order:0!important;position:relative!important;inset:auto!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ min-height:66px!important;padding:10px 16px!important;
+ background:#202f38!important;border:1px solid #40535b!important;border-radius:12px!important;
+ box-shadow:0 8px 24px #0003!important;
+}
+#home .profile{display:flex!important;align-items:center!important}
+#home .avatar{border-radius:10px!important;background:#d5a64a!important;color:#302516!important;box-shadow:none!important}
+#home .profile strong{color:#fff!important;font-size:15px!important}
+#home .profile small{color:#b9c4c3!important;letter-spacing:1px!important}
+#home .wallet{display:flex!important;gap:8px!important;flex-wrap:wrap!important;justify-content:flex-end!important}
+#home .wallet span{background:#15232b!important;border:1px solid #46565c!important;box-shadow:none!important;border-radius:8px!important;color:#f0d28d!important;padding:8px 11px!important;font-size:11px!important;font-weight:800!important}
+#home .lobby-side{display:none!important}
+#home .home-title{order:1!important;text-align:left!important;margin:2px 0 -5px!important}
+#home .home-title .eyebrow{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;color:#d6ad5b!important;font-size:10px!important;font-weight:900!important;letter-spacing:2px!important}
+#home .home-title h1{margin:5px 0 0!important;color:#f4f0e6!important;font-size:clamp(25px,3vw,36px)!important;letter-spacing:.4px!important;text-shadow:none!important;font-weight:950!important}
+#home .feature{
+ order:2!important;width:100%!important;max-width:none!important;margin:0!important;
+ display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr)!important;
+ align-items:center!important;gap:18px!important;padding:16px!important;
+ background:linear-gradient(135deg,#263943,#1d2c34)!important;
+ border:1px solid #42545b!important;border-radius:15px!important;
+ box-shadow:0 12px 30px #0003!important;
+}
+#home .hero-stage{
+ position:relative!important;inset:auto!important;transform:none!important;
+ width:100%!important;height:clamp(300px,42vh,420px)!important;margin:0!important;
+ overflow:hidden!important;border-radius:11px!important;
+ background:radial-gradient(ellipse at 50% 58%,#536b69 0%,#344a4d 40%,#24383f 75%)!important;
+}
+#home .hero-stage:after{width:250px!important;height:250px!important;border:1px solid #d7b96d66!important;background:radial-gradient(circle,#e5c77b1c,#14232a00 72%)!important;box-shadow:none!important}
+#home .hero-stage:before{width:210px!important;height:26px!important;bottom:20px!important;background:#07121899!important;filter:blur(12px)!important}
+#home .hero-art{width:min(92%,380px)!important;height:94%!important;filter:drop-shadow(0 16px 14px #0008)!important}
+#home .hero-copy{
+ position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;
+ transform:none!important;width:100%!important;max-width:none!important;min-width:0!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:15px!important;
+ padding:22px!important;background:#f0e6cf!important;color:#302a21!important;
+ border:1px solid #fff4df!important;border-radius:12px!important;box-shadow:0 7px 0 #8c714a!important;
+}
+#home .hero-info{min-width:0!important}
+#home .hero-copy .role{color:#89652d!important;font-size:10px!important;letter-spacing:1.5px!important}
+#home .hero-copy h2{color:#28251f!important;font-size:clamp(27px,3vw,36px)!important;margin:4px 0!important;text-shadow:none!important}
+#home .hero-copy p{color:#625846!important;font-size:12px!important;line-height:1.5!important}
+#home .hero-stats{display:grid!important;gap:10px!important}
+#home .hero-copy .stat{display:grid!important;grid-template-columns:65px 1fr 32px!important;align-items:center!important;gap:9px!important;color:#65583f!important;font-size:10px!important}
+#home .hero-copy .meter{height:9px!important;background:#d2c5a9!important;border-radius:8px!important;overflow:hidden!important}
+#home .hero-copy .meter i{background:linear-gradient(90deg,#b47b36,#e0b85c)!important;border-radius:8px!important}
+#home .hero-copy .stat b{color:#342d22!important}
+#home .loadout-grid{border-color:#d4c29f!important;margin-top:0!important;padding-top:13px!important}
+#home .loadout-item label{color:#75562a!important;font-size:9px!important;letter-spacing:1.2px!important}
+#home .loadout-item select{background:#fffaf0!important;border:1px solid #c9b58e!important;border-radius:7px!important;color:#302a21!important;padding:10px!important;font-size:11px!important}
+#home .loadout-item small{color:#786b55!important;font-size:10px!important;min-height:26px!important}
+#home .fighter-dock{
+ order:3!important;width:100%!important;min-height:0!important;margin:0!important;padding:15px!important;
+ background:#202f38!important;border:1px solid #40535b!important;border-radius:12px!important;
+ box-shadow:0 8px 24px #0002!important;
+}
+#home .dock-label{color:#e9dfc9!important;font-size:11px!important;letter-spacing:1.6px!important;margin:0 0 10px!important}
+#home #brawlerGrid{
+ display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;
+ gap:8px!important;overflow:visible!important;padding:0!important;
+}
+#home #brawlerGrid .hero-pick{
+ min-width:0!important;min-height:78px!important;padding:7px 3px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:5px!important;background:#2c3d45!important;border:1px solid #52636a!important;
+ border-radius:9px!important;color:#eee7d8!important;font-size:10px!important;
+ box-shadow:none!important;transition:background .15s,border-color .15s,transform .15s!important;
+}
+#home #brawlerGrid .hero-pick:hover{transform:translateY(-2px)!important;background:#394d54!important;border-color:#c8a45c!important}
+#home #brawlerGrid .hero-pick.active,#home #brawlerGrid .hero-pick.selected{background:#4a493b!important;border-color:#e1bb67!important;box-shadow:inset 0 0 0 1px #e1bb6755!important}
+#home #brawlerGrid .fighter-thumb{width:42px!important;height:42px!important;flex:0 0 42px!important}
+#home .battle-dock{
+ order:4!important;width:100%!important;max-width:none!important;margin:0!important;padding:14px 16px!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:18px!important;
+ background:#202f38!important;border:1px solid #40535b!important;border-radius:12px!important;
+}
+#home .mode-card{max-width:none!important;flex:1!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+#home .mode-card strong{color:#f5eddd!important;font-size:13px!important;letter-spacing:.6px!important}
+#home .mode-card small{color:#b8c5c3!important;font-size:10px!important;line-height:1.4!important}
+#home .mode-icon{background:#394c50!important;color:#e7c16f!important;border-radius:9px!important}
+#home .playrow{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:10px!important;margin:0!important}
+#home .play{min-width:190px!important;min-height:54px!important;padding:12px 25px!important;border:1px solid #f1d48c!important;border-radius:9px!important;
+ background:linear-gradient(180deg,#e6bd67,#c9943f)!important;color:#302719!important;
+ box-shadow:0 4px 0 #8c642e!important;text-shadow:none!important;font-size:17px!important;letter-spacing:1px!important}
+#home .play:hover{filter:brightness(1.07)!important;transform:translateY(-1px)!important}
+#home .tip{color:#aebbb8!important;font-size:9px!important}
+#home .queue-status{flex-basis:100%!important;color:#aebbb8!important;text-align:right!important;font-size:10px!important}
+#home .lobby-bottom-nav{
+ order:5!important;position:static!important;left:auto!important;bottom:auto!important;transform:none!important;
+ width:100%!important;min-height:58px!important;margin:0!important;padding:5px!important;
+ display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;
+ background:#17252d!important;border:1px solid #40535b!important;border-radius:10px!important;box-shadow:none!important;
+}
+#home .lobby-bottom-nav button{min-height:44px!important;border:1px solid transparent!important;border-radius:7px!important;background:transparent!important;color:#c3ceca!important;box-shadow:none!important}
+#home .lobby-bottom-nav button span{font-size:16px!important}
+#home .lobby-bottom-nav button b{font-size:9px!important;letter-spacing:.6px!important}
+#home .lobby-bottom-nav button.bottom-active{background:#39463f!important;border-color:#8eaa80!important;color:#f2e6c8!important;box-shadow:none!important}
+@media(max-width:900px){
+ #home .home-inner{width:min(100% - 28px,720px)!important;gap:12px!important;padding:12px 0 22px!important}
+ #home .feature{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;padding:10px!important}
+ #home .hero-stage{height:clamp(230px,34vh,310px)!important}
+ #home .hero-copy{padding:16px!important}
+ #home #brawlerGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ #home .battle-dock{flex-wrap:wrap!important}
+ #home .mode-card{flex-basis:100%!important}
+ #home .playrow{width:100%!important;justify-content:space-between!important}
+ #home .queue-status{flex-basis:100%!important;text-align:left!important}
+}
+@media(max-width:520px){
+ #home .home-inner{width:calc(100% - 20px)!important;gap:10px!important}
+ #home .homebar{min-height:56px!important;padding:8px 10px!important}
+ #home .avatar{width:38px!important;height:38px!important}
+ #home .profile strong{font-size:12px!important}
+ #home .profile small{font-size:8px!important}
+ #home .wallet{gap:4px!important}
+ #home .wallet span{padding:6px 7px!important;font-size:9px!important}
+ #home .hero-stage{height:235px!important}
+ #home .hero-copy{padding:13px!important;gap:11px!important}
+ #home .loadout-grid{gap:7px!important}
+ #home .loadout-item select{font-size:10px!important;padding:8px 5px!important}
+ #home #brawlerGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+ #home #brawlerGrid .hero-pick{min-height:72px!important}
+ #home #brawlerGrid .fighter-thumb{width:38px!important;height:38px!important;flex-basis:38px!important}
+ #home .battle-dock{padding:12px!important;gap:10px!important}
+ #home .playrow{flex-direction:column!important;align-items:stretch!important}
+ #home .play{width:100%!important;min-width:0!important}
+ #home .tip{text-align:center!important}
+ #home .lobby-bottom-nav button b{font-size:8px!important}
+}
+
 </style></head><body>
 <header class="top"><div class="brand">RESPAWN <b>ARENA RIVALS</b></div><a class="back" href="/">← All games</a></header>
 <section id="home" class="screen active home"><div class="home-inner">
