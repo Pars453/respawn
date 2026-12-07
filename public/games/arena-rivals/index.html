@@ -696,7 +696,7 @@ function fire(e,x,y){
   const lob=kind==='lob',q={x:e.x+Math.cos(ang)*27,y:e.y+Math.sin(ang)*27,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,team:e.side,damage:dmg*power,life:Math.ceil(k.range/spd),shotType:kind,...extra};
   if(lob){q.splash=extra.splash||72;q.slow=extra.slow||0}
   shots.push(q);
-  if(e===player&&arenaOnline)sendArena({t:'arena_shot',x:q.x,y:q.y,vx:q.vx,vy:q.vy,damage:q.damage,shotType:kind});
+  if(e===player&&arenaOnline)sendArena({t:'arena_shot',x:q.x,y:q.y,vx:q.vx,vy:q.vy,damage:q.damage,shotType:kind,life:q.life,splash:q.splash||0,slow:q.slow||0,pierce:q.pierce||0,homing:!!q.homing});
  };
  const melee=(range,halfAngle,damage,knock=0)=>{
   let hits=0;
@@ -748,7 +748,7 @@ function special(p=player){
  const a=p.face,foes=[player,...remotePlayers,...bots].filter(e=>e&&e!==p&&e.hp>0&&e.side!==p.side);
  const send=(ang,spd,dmg,kind='heavy',life=70,extra={})=>{
   const q={x:p.x+Math.cos(ang)*30,y:p.y+Math.sin(ang)*30,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,team:p.side,damage:dmg*(1+(p.power||0)*.12)*(p.buffDamage||1),life,shotType:kind,...extra};
-  shots.push(q);if(p===player&&arenaOnline)sendArena({t:'arena_shot',x:q.x,y:q.y,vx:q.vx,vy:q.vy,damage:q.damage,shotType:kind});
+  shots.push(q);if(p===player&&arenaOnline)sendArena({t:'arena_shot',x:q.x,y:q.y,vx:q.vx,vy:q.vy,damage:q.damage,shotType:kind,life:q.life,splash:q.splash||0,slow:q.slow||0,pierce:q.pierce||0,homing:!!q.homing});
  };
  p.charge=0;p.flash=550;superFx(p);
  switch(p.type){
@@ -923,7 +923,7 @@ function connectArena(){
  if(m.t==='arena_queue'){updateWaiting(m.players);return}
  if(m.t==='arena_start'){hideWaiting();$('playBtn').disabled=false;arenaInfo=m;reset(m);return}
  if(m.t==='arena_state'){const e=remotePlayers.find(p=>p.side===m.side);if(e){e.x=m.x;e.y=m.y;e.hp=m.hp;e.max=m.max||e.max;e.power=Number.isFinite(m.power)?m.power:(e.power||0);e.buffTime=Number(m.buffTime)||0;e.buffSpeed=Number(m.buffSpeed)||1;e.buffDamage=Number(m.buffDamage)||1;e.buffRate=Number(m.buffRate)||1;e.shield=Number(m.shield)||0;e.face=m.face;e.name=m.name||e.name}return}
- if(m.t==='arena_shot'){shots.push({x:m.x,y:m.y,vx:m.vx,vy:m.vy,team:m.side,damage:m.damage,life:m.shotType==='heavy'?105:75,shotType:m.shotType||'bolt',splash:m.shotType==='lob'?90:0,slow:m.shotType==='lob'?1400:0});return}
+ if(m.t==='arena_shot'){shots.push({x:m.x,y:m.y,vx:m.vx,vy:m.vy,team:m.side,damage:m.damage,life:m.life||(m.shotType==='heavy'?105:75),shotType:m.shotType||'bolt',splash:Number(m.splash)||0,slow:Number(m.slow)||0,pierce:Number(m.pierce)||0,homing:!!m.homing});return}
  if(m.t==='arena_player_left'){const e=remotePlayers.find(p=>p.side===m.side);if(e)e.hp=0;return}
  if(m.t==='arena_cancelled'){hideWaiting();return}
  };
