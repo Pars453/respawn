@@ -500,7 +500,7 @@ html,body{overscroll-behavior:none;overflow-x:hidden}
 <section id="home" class="screen active home"><div class="home-inner">
 <div class="homebar">
  <div class="profile"><div class="avatar">R</div><div><strong id="profileName">Rookie</strong><small id="rankLine">ARENA RANK: ROOKIE</small></div></div>
- <div class="wallet"><span id="coinCount">✦ 250</span><span id="unlockCount">3 / 9 FIGHTERS</span></div>
+ <div class="wallet"><span id="coinCount">✦ 250</span><span id="unlockCount">3 / 12 FIGHTERS</span></div>
 </div>
 <div class="lobby-side lobby-side-left" aria-label="Main navigation">
  <button class="lobby-nav shop-nav" id="cratesBtn" data-nav="shop"><span class="nav-icon">🛒</span><b>SHOP</b><small>Crates & rewards</small></button>
@@ -553,7 +553,7 @@ html,body{overscroll-behavior:none;overflow-x:hidden}
 const $=id=>document.getElementById(id),svg=$('heroArt');
 const SAVE_KEY='respawn-arena-profile-v2';
 let savedProfile={};try{savedProfile=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}')||{}}catch(_){}
-let owned=Array.isArray(savedProfile.owned)?savedProfile.owned.filter(x=>['nova','bramble','zip','ember','frost','rook','volt','mako','wisp'].includes(x)):['nova','bramble','zip'];
+let owned=Array.isArray(savedProfile.owned)?savedProfile.owned.filter(x=>['nova','bramble','zip','ember','frost','rook','volt','mako','wisp','atlas','riff','lyra'].includes(x)):['nova','bramble','zip'];
 if(!owned.includes('nova'))owned.unshift('nova');
 let coins=Number.isFinite(savedProfile.coins)?Math.max(0,savedProfile.coins):250;
 let playerName=String(savedProfile.name||'').slice(0,16);
@@ -567,7 +567,7 @@ let claimed=Array.isArray(savedProfile.claimed)?savedProfile.claimed:[];
 let clubName=String(savedProfile.clubName||'').slice(0,20);
 let coinRush=!!savedProfile.coinRush;
 function saveProfile(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({owned,coins,name:playerName,chosen,matches:stats.matches,kills:stats.kills,wins:stats.wins,trophies:stats.trophies,claimed,clubName,coinRush,daily,ms:msDone}))}catch(_){}updateWallet()}
-function updateWallet(){$('coinCount').textContent='✦ '+coins;$('unlockCount').textContent=owned.length+' / 9 FIGHTERS · 🏆 '+stats.trophies;$('profileName').textContent=playerName||'Rookie';const rk=$('rankLine');if(rk){const T=[0,25,75,150,300],N=['ROOKIE','BRONZE','SILVER','GOLD','DIAMOND'];let r=0;T.forEach((v,i)=>{if(stats.trophies>=v)r=i});rk.textContent='ARENA RANK: '+N[r]}}
+function updateWallet(){$('coinCount').textContent='✦ '+coins;$('unlockCount').textContent=owned.length+' / 12 FIGHTERS · 🏆 '+stats.trophies;$('profileName').textContent=playerName||'Rookie';const rk=$('rankLine');if(rk){const T=[0,25,75,150,300],N=['ROOKIE','BRONZE','SILVER','GOLD','DIAMOND'];let r=0;T.forEach((v,i)=>{if(stats.trophies>=v)r=i});rk.textContent='ARENA RANK: '+N[r]}}
 const H={
 nova:{name:'Nova',role:'ALL-ROUND FIGHTER',desc:'A disciplined arena guardian. Balanced movement, reliable attacks and a pulse burst that hits in every direction.',hp:100,speed:3.25,damage:17,rate:340,color:'#4fc1dc',dark:'#205d78',cloth:'#293d55',accent:'#f2d28a',weapon:'pulse'},
 bramble:{name:'Bramble',role:'HEAVY DEFENDER',desc:'A sturdy frontline fighter. Slower on the move, tougher in a fight, and able to restore health with a shield bloom.',hp:145,speed:2.55,damage:23,rate:490,color:'#7fba70',dark:'#365f42',cloth:'#43553a',accent:'#d9e7a1',weapon:'shield'},
@@ -577,7 +577,10 @@ frost:{name:'Frost',role:'TACTICAL CONTROLLER',desc:'A cool-headed controller wh
 rook:{name:'Rook',role:'ARMOURED GUARD',desc:'A resilient frontline fighter built to survive pressure and protect a position.',hp:160,speed:2.25,damage:20,rate:560,color:'#9ca6b3',dark:'#414d5d',cloth:'#596779',accent:'#f2d49a',rarity:'RARE',weapon:'hammer'},
 volt:{name:'Volt',role:'BURST ASSASSIN',desc:'A high-mobility fighter who relies on timing, quick attacks and smart escapes.',hp:78,speed:4.15,damage:13,rate:250,color:'#e4d75b',dark:'#6b632a',cloth:'#8c8437',accent:'#fff4a1',rarity:'EPIC',weapon:'spark'},
 mako:{name:'Mako',role:'CLOSE-RANGE BRAWLER',desc:'A daring close-range fighter with strong burst damage when opponents get too close.',hp:108,speed:3.05,damage:19,rate:380,color:'#55b7a8',dark:'#245b60',cloth:'#367f78',accent:'#baf5df',rarity:'EPIC',weapon:'tide'},
-wisp:{name:'Wisp',role:'TRICKSTER',desc:'A slippery trickster who trades durability for speed and unpredictable engagements.',hp:88,speed:3.85,damage:17,rate:355,color:'#bca1ed',dark:'#57447e',cloth:'#7661a0',accent:'#f0dcff',rarity:'MYTHIC',weapon:'arc'}};
+wisp:{name:'Wisp',role:'TRICKSTER',desc:'A slippery trickster who trades durability for speed and unpredictable engagements.',hp:88,speed:3.85,damage:17,rate:355,color:'#bca1ed',dark:'#57447e',cloth:'#7661a0',accent:'#f0dcff',rarity:'MYTHIC',weapon:'arc'},
+atlas:{name:'Atlas',role:'FRONTLINE TITAN',desc:'A slow, powerful brawler who controls close space with a crushing hammer strike.',hp:172,speed:2.2,damage:21,rate:610,color:'#c28b58',dark:'#68452f',cloth:'#8a5a38',accent:'#ffe0a0',rarity:'EPIC',weapon:'quake'},
+riff:{name:'Riff',role:'RAPID-FIRE RANGER',desc:'A mobile ranger who fires tight bursts to pressure opponents at mid range.',hp:94,speed:3.55,damage:12,rate:310,color:'#e36f91',dark:'#783d5b',cloth:'#a84f70',accent:'#ffd1e1',rarity:'RARE',weapon:'burst'},
+lyra:{name:'Lyra',role:'AREA CONTROLLER',desc:'A tactical controller whose seed shots burst into slowing vines around the impact point.',hp:106,speed:3.0,damage:17,rate:470,color:'#9bc66a',dark:'#48643a',cloth:'#668b49',accent:'#e6f5ad',rarity:'MYTHIC',weapon:'vine'}};
 let chosen=owned.includes(savedProfile.chosen)?savedProfile.chosen:'nova';
 function heroSvg(k){const h=H[k],heavy=k==='bramble',quick=k==='zip';
 const gear=heavy?'<path d="M72 182 Q44 198 52 241 Q68 267 98 253 L110 216Z" fill="#66864d" stroke="#233b2d" stroke-width="8"/><path d="M61 204 Q82 192 98 214 M61 229 Q82 239 99 225" stroke="#d5e4a1" stroke-width="5" fill="none"/>':
@@ -654,7 +657,10 @@ const SUPER_INFO={
  volt:{type:'BOOST',name:'Overcharge',detail:'Temporarily boosts projectile damage and firing speed.'},
  ember:{type:'MEGA PROJECTILE',name:'Solar Lance',detail:'Fires a massive piercing flare projectile.'},
  frost:{type:'MEGA PROJECTILE',name:'Glacier Core',detail:'Launches a huge ice orb that explodes and slows nearby enemies.'},
- rook:{type:'MEGA PROJECTILE',name:'Siegebreaker',detail:'Fires a heavy shell with a large explosive impact.'}
+ rook:{type:'MEGA PROJECTILE',name:'Siegebreaker',detail:'Fires a heavy shell with a large explosive impact.'},
+ atlas:{type:'BOOST',name:'Titan Guard',detail:'Restores health and gains a powerful temporary shield.'},
+ riff:{type:'MEGA PROJECTILE',name:'Encore',detail:'Fires a fast, piercing energy shot through the arena.'},
+ lyra:{type:'RADIAL',name:'Wildgrowth',detail:'Sends slowing seed shots out in every direction.'}
 };
 function renderHero(){
  const h=H[chosen];svg.innerHTML=heroSvg(chosen);$('heroName').textContent=h.name.toUpperCase();$('heroRole').textContent=h.role;$('heroDesc').textContent=h.desc+' SUPER · '+SUPER_INFO[chosen].name+': '+SUPER_INFO[chosen].detail;$('healthNum').textContent=h.hp;$('speedNum').textContent=h.speed;$('powerNum').textContent=h.damage;$('healthMeter').style.width=Math.round(h.hp/170*100)+'%';$('speedMeter').style.width=Math.round(h.speed/4.3*100)+'%';$('powerMeter').style.width=Math.round(h.damage/25*100)+'%';
@@ -690,7 +696,7 @@ const cv=$('world'),ctx=cv.getContext('2d'),VW=960,VH=540,WW=2600,WH=1800,clamp=
 let ZONE={x:1300,y:900},MOD=0,crT=0,supplyDone=false,deathOrder=0,player,bots=[],remotePlayers=[],shots,shards,rocks,powerBoxes=[],scores=[],time,active=false,paused=false,ended=false,deathShown=false,last=0,keys={},mouse={x:700,y:260},shooting=false,stick=null,aimStick=null,cam={x:0,y:0},touchSticks=new Map(),randomSeed=1;
 let arenaSocket=null,arenaOnline=false,arenaSide=0,arenaInfo=null,lastNetAt=0,queueTick=null,queueStartedAt=0,queueWaitMs=12000,queuePlayers=1;
 const ATTACK_SCALE=.7;
-const KITS={nova:{ammo:4,reload:1050,range:470,speed:10,pattern:'fan'},bramble:{ammo:3,reload:1450,range:125,speed:7,pattern:'melee'},zip:{ammo:5,reload:1150,range:300,speed:11,pattern:'dash'},ember:{ammo:3,reload:1500,range:720,speed:15,pattern:'sniper'},frost:{ammo:4,reload:1300,range:440,speed:8,pattern:'lob-ice'},rook:{ammo:3,reload:1650,range:400,speed:6,pattern:'lob-shell'},volt:{ammo:5,reload:1250,range:390,speed:12,pattern:'chain'},mako:{ammo:4,reload:1350,range:155,speed:8,pattern:'sweep'},wisp:{ammo:4,reload:1450,range:520,speed:9,pattern:'orb'}};
+const KITS={nova:{ammo:4,reload:1050,range:470,speed:10,pattern:'fan'},bramble:{ammo:3,reload:1450,range:125,speed:7,pattern:'melee'},zip:{ammo:5,reload:1150,range:300,speed:11,pattern:'dash'},ember:{ammo:3,reload:1500,range:720,speed:15,pattern:'sniper'},frost:{ammo:4,reload:1300,range:440,speed:8,pattern:'lob-ice'},rook:{ammo:3,reload:1650,range:400,speed:6,pattern:'lob-shell'},volt:{ammo:5,reload:1250,range:390,speed:12,pattern:'chain'},mako:{ammo:4,reload:1350,range:155,speed:8,pattern:'sweep'},wisp:{ammo:4,reload:1450,range:520,speed:9,pattern:'orb'},atlas:{ammo:3,reload:1750,range:145,speed:7,pattern:'crush'},riff:{ammo:5,reload:1250,range:510,speed:13,pattern:'burst'},lyra:{ammo:4,reload:1450,range:460,speed:8,pattern:'lob-vine'}};
 function fighter(team,type,x,y,side=0){const h=H[type]||H.nova,k=KITS[type]||KITS.nova;return{team,type,x,y,side,r:24,hp:h.hp,max:h.hp,speed:h.speed,damage:h.damage,rate:h.rate,lastShot:0,face:0,skill:0,respawn:0,flash:0,brain:0,goal:null,ammo:k.ammo,maxAmmo:k.ammo,reload:0,shield:0,slow:0,power:0,deadHandled:false,vx:0,vy:0,charge:0,buffTime:0,buffSpeed:1,buffDamage:1,buffRate:1}}
 function spawnPoint(side){const inset=105,perimeter=2*((WW-2*inset)+(WH-2*inset)),d=(side%10)/10*perimeter,w=WW-2*inset,h=WH-2*inset;if(d<w)return{x:inset+d,y:inset};if(d<w+h)return{x:WW-inset,y:inset+d-w};if(d<2*w+h)return{x:WW-inset-(d-w-h),y:WH-inset};return{x:inset,y:WH-inset-(d-2*w-h)}}
 function findSafeSpawn(side,occupied=[]){const base=spawnPoint(side),candidates=[];for(let y=42;y<=WH-42;y+=36)for(let x=42;x<=WW-42;x+=36)candidates.push({x,y,d:Math.hypot(x-base.x,y-base.y)});candidates.sort((a,b)=>a.d-b.d);for(const p of candidates){if(mapCircleBlocked(p.x,p.y,29))continue;if(occupied.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<58))continue;return{x:p.x,y:p.y}}return{x:base.x,y:base.y}}
@@ -701,7 +707,7 @@ function reset(info){
  arenaInfo=info||arenaInfo;arenaOnline=!!arenaInfo;arenaSide=arenaInfo?arenaInfo.side:0;randomSeed=(arenaInfo&&arenaInfo.seed?arenaInfo.seed:1)>>>0;scores=Array(10).fill(0);time=150;shots=[];powerBoxes=[];fx=[];gdec=null;shake=0;
  buildWorld();
  const occupied=[];
- const roster=arenaInfo&&arenaInfo.players?arenaInfo.players:Array.from({length:10},(_,side)=>({side,bot:true,name:'Bot',fighter:['nova','bramble','zip','ember','frost','rook','volt','mako','wisp'][side%9]}));
+ const roster=arenaInfo&&arenaInfo.players?arenaInfo.players:Array.from({length:10},(_,side)=>({side,bot:true,name:'Bot',fighter:['nova','bramble','zip','ember','frost','rook','volt','mako','wisp','atlas','riff','lyra'][side%12]}));
  bots=[];remotePlayers=[];player=null;
  for(const entry of roster){
   const side=entry.side,{x,y}=findSafeSpawn(side,occupied);occupied.push({x,y});
@@ -753,6 +759,9 @@ function fire(e,x,y){
  case'sniper':add(a,k.speed,e.damage*1.9,'heavy',{pierce:3});break;
  case'lob-ice':add(a,k.speed,e.damage*1.05,'lob',{splash:82,slow:1900});break;
  case'lob-shell':add(a,k.speed,e.damage*1.75,'lob',{splash:105});break;
+ case'crush':melee(132,.82,e.damage*1.8,155);break;
+ case'burst':for(let i=-1;i<=1;i++)add(a+i*.055,k.speed,e.damage*.72,'bolt');break;
+ case'lob-vine':add(a,k.speed,e.damage*1.05,'lob',{splash:112,slow:2500});break;
  case'chain':{
   let origin=e,remaining=[...remotePlayers,...bots].filter(q=>q&&q.hp>0&&q.side!==e.side&&dist(e,q)<k.range).sort((u,v)=>dist(e,u)-dist(e,v)).slice(0,3);
   for(let i=0;i<remaining.length;i++){const q=remaining[i];q.hp-=e.damage*(1-i*.2)*power;q.flash=180;hitFx(q,{team:e.side,damage:e.damage*(1-i*.2)*power});fx.push({k:'ring',x:q.x,y:q.y,r:28,t:0,d:220,c:'#f5ec8b'});if(q.hp<=0){scores[e.side]=(scores[e.side]||0)+1;eliminate(q)}origin=q}
@@ -784,6 +793,9 @@ function special(p=player){
   case'wisp':
    for(let i=0;i<10;i++)send(a+i*Math.PI*2/10,8,13,'bolt',76,{homing:true});
    break;
+  case'atlas':
+   p.hp=Math.min(p.max,p.hp+35);p.shield=6500;p.buffTime=4200;p.buffSpeed=1;p.buffDamage=1.08;p.buffRate=1;
+   break;
   case'bramble':
    p.hp=Math.min(p.max,p.hp+45);p.shield=5200;p.buffTime=5200;p.buffSpeed=1.08;p.buffDamage=1.12;p.buffRate=1;
    break;
@@ -792,6 +804,12 @@ function special(p=player){
    break;
   case'volt':
    p.buffTime=4800;p.buffSpeed=1.12;p.buffDamage=1.55;p.buffRate=.62;
+   break;
+  case'riff':
+   send(a,24,58,'heavy',125,{pierce:7});
+   break;
+  case'lyra':
+   for(let i=0;i<12;i++)send(a+i*Math.PI*2/12,8,12,'lob',58,{splash:92,slow:2600});
    break;
   case'ember':
    send(a,21,72,'heavy',115,{pierce:5});
@@ -957,6 +975,9 @@ function drawHero(e){
  case'volt':poly([[-9,-4],[-8,-15],[-2,-9],[1,-18],[5,-9],[11,-15],[9,-2]],c3,OL,1.5);break;
  case'mako':poly([[-9,-5],[-6,-13],[0,-8],[5,-17],[9,-5],[0,0]],c2,OL,1.5);ctx.fillStyle='#fff';for(let q=-6;q<=6;q+=6)poly([[q,-5],[q+2,-1],[q+4,-5]],'#fff',OL,.8);break;
  case'wisp':poly([[-9,-4],[-12,-15],[-3,-9],[1,-18],[5,-9],[12,-15],[9,-2]],c1,OL,1.5);ctx.fillStyle=c3;ell(-6,-8,2.5,2);ctx.fill();ell(6,-8,2.5,2);ctx.fill();break;
+ case'atlas':poly([[-10,-5],[-13,-14],[-4,-11],[0,-20],[5,-11],[14,-14],[10,-3]],c3,OL,1.8);break;
+ case'riff':poly([[-10,-5],[-8,-16],[0,-10],[8,-16],[10,-4],[0,0]],c3,OL,1.5);ctx.fillStyle='#fff';ell(0,-8,3,3);ctx.fill();break;
+ case'lyra':poly([[-12,-4],[-7,-13],[0,-8],[7,-17],[12,-4],[0,1]],c3,OL,1.5);ctx.strokeStyle='#eaffbd';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-7,-7);ctx.lineTo(7,-7);ctx.stroke();break;
  }
  // Weapon recoil makes each shot visibly animate instead of remaining static.
  ctx.save();ctx.translate(-kick,0);
