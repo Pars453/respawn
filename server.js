@@ -95,6 +95,8 @@ const ARENA_WAIT_MS = 12000;
 const ARENA_MAX_PLAYERS = 10;
 const ARENA_FIGHTERS = new Set(['nova','bramble','zip','ember','frost','rook','volt','mako','wisp','atlas','riff','lyra']);
 const ARENA_BOT_FIGHTERS = ['nova','bramble','zip','ember','frost','rook','volt','mako','wisp','atlas','riff','lyra'];
+const ARENA_GADGETS = new Set('nova_pulse nova_phase bramble_bulwark bramble_thorns zip_afterburn zip_smoke ember_scope ember_flare frost_field frost_shell rook_fortify rook_quake volt_overclock volt_arc mako_tide mako_spray wisp_phase wisp_orbs atlas_slam atlas_armor riff_echo riff_amp lyra_roots lyra_bloom'.split(' '));
+const ARENA_STAR_POWERS = new Set('nova_charge nova_resonance bramble_bark bramble_regrowth zip_legs zip_trigger ember_focus ember_hot frost_chill frost_guard rook_wall rook_shell volt_circuit volt_static mako_hunter mako_current wisp_veil wisp_echo atlas_frame atlas_momentum riff_ampstar riff_rhythm lyra_vines lyra_bloomstar'.split(' '));
 let arenaWaiting = [];
 let arenaQueueTimer = null;
 
@@ -254,6 +256,8 @@ function findArena(c, m) {
   leaveArenaQueue(c);
   c.arenaName = cleanArenaName(m.name);
   c.arenaFighter = ARENA_FIGHTERS.has(m.fighter) ? m.fighter : 'nova';
+  c.arenaGadget = ARENA_GADGETS.has(m.gadget) ? m.gadget : 'nova_pulse';
+  c.arenaStarPower = ARENA_STAR_POWERS.has(m.starPower) ? m.starPower : 'nova_charge';
   if (arenaWaiting.includes(c)) return;
   arenaWaiting.push(c);
   c.send({ t: 'arena_wait', waitMs: ARENA_WAIT_MS, maxPlayers: ARENA_MAX_PLAYERS });
@@ -295,7 +299,7 @@ function startArenaMatch(players) {
   const roster = Array.from({length: ARENA_MAX_PLAYERS}, (_, side) => {
     const p = match.players[side];
     return p
-      ? { name: p.arenaName, fighter: p.arenaFighter, side, bot: false }
+      ? { name: p.arenaName, fighter: p.arenaFighter, gadget: p.arenaGadget, starPower: p.arenaStarPower, side, bot: false }
       : { name: ['Guard','Scout','Ranger','Vanguard','Striker'][side % 5] + ' Bot', fighter: ARENA_BOT_FIGHTERS[(side + (match.seed % ARENA_BOT_FIGHTERS.length)) % ARENA_BOT_FIGHTERS.length], side, bot: true };
   });
   match.players.forEach((p, side) => p.send({
