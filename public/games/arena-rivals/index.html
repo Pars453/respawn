@@ -745,7 +745,7 @@ function fighterMesh3(e){
  part(new THREE.SphereGeometry(12,16,12),accent,0,39,0);
  const visor=part(new THREE.BoxGeometry(16,5,2),mat3(e.type==='frost'?'#d9faff':e.type==='wisp'?'#33264e':'#243641',.22,.35),0,40,10);
  part(new THREE.BoxGeometry(17,4,18),accent,0,28,0);
- for(const side of[-1,1]){const shoulder=part(new THREE.SphereGeometry(8,12,10),accent,side*17,29,0);shoulder.scale.set(1,.8,1);const arm=part(new THREE.CapsuleGeometry(4,12,4,7),dark,side*20,20,5);arm.rotation.z=side*.3;const boot=part(new THREE.BoxGeometry(10,9,15),outline,side*9,7,4);part(new THREE.BoxGeometry(8,3,7),steel,side*9,6,10)}
+ for(const side of[-1,1]){const shoulder=part(new THREE.SphereGeometry(8,12,10),accent,side*17,29,0);shoulder.scale.set(1,.8,1);const arm=part(new THREE.CylinderGeometry(4,4,16,9),dark,side*20,20,5);arm.rotation.z=side*.3;const boot=part(new THREE.BoxGeometry(10,9,15),outline,side*9,7,4);part(new THREE.BoxGeometry(8,3,7),steel,side*9,6,10)}
  // Individual silhouette and headgear
  const crestColor=main;
  if(['bramble','frost','wisp','atlas','lyra'].includes(e.type)){for(let i=0;i<3;i++){const spike=part(new THREE.ConeGeometry(5,17,5),crestColor,(i-1)*8,55,0);spike.rotation.z=(i-1)*-.28}}
