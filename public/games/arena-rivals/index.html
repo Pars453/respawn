@@ -472,6 +472,13 @@ html,body{overscroll-behavior:none;overflow-x:hidden}
 .death-banner p{font-size:12px;color:#bdc8c0;margin:0 0 14px}
 .death-banner button{border:1px solid #aebcae;background:#536b5a;color:#fff;padding:10px 22px;border-radius:7px;font-weight:900;letter-spacing:1px}
 @keyframes deathIn{from{opacity:0;transform:translate(-50%,-46%) scale(.93)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+
+/* Functional lobby sections */
+.arena-panel{position:fixed;z-index:40;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:#06223bd9;backdrop-filter:blur(7px)}
+.arena-panel.show{display:flex}.arena-panel-card{width:min(720px,100%);max-height:min(82vh,760px);overflow:auto;padding:22px;background:linear-gradient(155deg,#fff2b6,#ffc94d);color:#573b25;border:3px solid #fff4c4;border-radius:17px;box-shadow:0 7px 0 #a9682d,0 22px 65px #001d35aa}
+.arena-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.arena-panel-head h2{font-size:27px;margin:2px 0}.arena-panel-close{width:38px;height:38px;border:2px solid #b77a2c;border-radius:9px;background:#ffe8a0;color:#70451f;font-size:18px;font-weight:900}
+.panel-intro{font-size:12px;color:#77583c;margin:0 0 14px}.panel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.panel-tile{padding:12px;background:#fff7d9;border:2px solid #e3b75a;border-radius:11px;min-width:0}.panel-tile strong{display:block;color:#6d3b23;font-size:13px}.panel-tile small{display:block;color:#806344;font-size:10px;margin-top:4px}.panel-tile .panel-action{margin-top:9px}.panel-action{border:2px solid #a76b2b;border-radius:8px;background:linear-gradient(#ffe36a,#f3ad35);color:#674019;padding:8px 11px;font-weight:900;font-size:11px}.panel-action:disabled{opacity:.48;cursor:not-allowed}.panel-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid #cfa34d}.panel-row:last-child{border:0}.panel-row strong{display:block;font-size:13px}.panel-row small{display:block;color:#806344;font-size:10px;margin-top:3px}.panel-meter{height:7px;background:#ddc78f;border-radius:10px;overflow:hidden;margin-top:7px}.panel-meter i{display:block;height:100%;background:#4b9d65;border-radius:10px}.panel-input{width:100%;padding:11px;border:2px solid #c28c34;border-radius:8px;background:#fff9e7;color:#39291b;font:inherit;font-weight:800;margin:7px 0}.panel-note{padding:10px;background:#fff7d9;border:1px solid #e3b75a;border-radius:9px;color:#806344;font-size:11px;margin-top:12px}.panel-fighter{display:flex;flex-direction:column;gap:5px}.panel-fighter .rarity{font-size:9px;color:#8b622e;font-weight:900;letter-spacing:.7px}.panel-fighter.selected{border-color:#d85b4c;background:#ffebcf}
+@media(max-width:600px){.arena-panel{padding:8px}.arena-panel-card{padding:15px;max-height:88vh}.arena-panel-head h2{font-size:23px}.panel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel-tile{padding:9px}}
 </style></head><body>
 <header class="top"><div class="brand">RESPAWN <b>ARENA RIVALS</b></div><a class="back" href="/">← All games</a></header>
 <section id="home" class="screen active home"><div class="home-inner">
@@ -480,14 +487,14 @@ html,body{overscroll-behavior:none;overflow-x:hidden}
  <div class="wallet"><span id="coinCount">✦ 250</span><span id="unlockCount">3 / 9 FIGHTERS</span></div>
 </div>
 <div class="lobby-side lobby-side-left" aria-label="Main navigation">
- <button class="lobby-nav shop-nav" id="cratesBtn"><span class="nav-icon">🛒</span><b>SHOP</b><small>Crates & rewards</small></button>
- <button class="lobby-nav"><span class="nav-icon">🃏</span><b>CARDS</b><small>Fighter collection</small></button>
- <button class="lobby-nav"><span class="nav-icon">🛡️</span><b>CLAN</b><small>Team up</small></button>
+ <button class="lobby-nav shop-nav" id="cratesBtn" data-nav="shop"><span class="nav-icon">🛒</span><b>SHOP</b><small>Crates & rewards</small></button>
+ <button class="lobby-nav" data-nav="cards"><span class="nav-icon">🃏</span><b>CARDS</b><small>Fighter collection</small></button>
+ <button class="lobby-nav" data-nav="clan"><span class="nav-icon">🛡️</span><b>CLAN</b><small>Your club</small></button>
 </div>
 <div class="lobby-side lobby-side-right" aria-label="More navigation">
- <button class="lobby-nav"><span class="nav-icon">🎯</span><b>QUESTS</b><small>Daily challenges</small></button>
- <button class="lobby-nav"><span class="nav-icon">🏆</span><b>TROPHIES</b><small>Your progress</small></button>
- <button class="lobby-nav"><span class="nav-icon">⚡</span><b>EVENTS</b><small>Special modes</small></button>
+ <button class="lobby-nav" data-nav="quests"><span class="nav-icon">🎯</span><b>QUESTS</b><small>Career objectives</small></button>
+ <button class="lobby-nav" data-nav="trophies"><span class="nav-icon">🏆</span><b>TROPHIES</b><small>Your progress</small></button>
+ <button class="lobby-nav" data-nav="events"><span class="nav-icon">⚡</span><b>EVENTS</b><small>Special rewards</small></button>
 </div>
 <div class="home-title"><div class="eyebrow">FIGHTER SELECT</div><h1>CHOOSE YOUR FIGHTER</h1></div>
 <div class="feature">
@@ -510,12 +517,12 @@ html,body{overscroll-behavior:none;overflow-x:hidden}
  <div class="playrow"><button class="play" id="playBtn">BATTLE!</button><span class="tip">MOVE · AIM + ATTACK · ULTIMATE</span></div>
 <div class="queue-status" id="queueStatus">Searching for players… bots join after 12 seconds.</div>
 </div>
-<div class="lobby-bottom-nav" aria-label="Game navigation">
- <button><span>🛒</span><b>SHOP</b></button>
- <button><span>🃏</span><b>FIGHTERS</b></button>
- <button class="bottom-active"><span>⚔️</span><b>BATTLE</b></button>
- <button><span>🛡️</span><b>CLAN</b></button>
- <button><span>🎯</span><b>EVENTS</b></button>
+<div class="arena-panel" id="arenaPanel" aria-hidden="true"><div class="arena-panel-card"><div class="arena-panel-head"><div><div class="eyebrow" id="panelEyebrow">ARENA HUB</div><h2 id="panelTitle">COLLECTION</h2></div><button class="arena-panel-close" id="panelClose" aria-label="Close">✕</button></div><div id="panelBody"></div></div></div><div class="lobby-bottom-nav" aria-label="Game navigation">
+ <button data-nav="shop"><span>🛒</span><b>SHOP</b></button>
+ <button data-nav="cards"><span>🃏</span><b>FIGHTERS</b></button>
+ <button class="bottom-active" data-nav="battle"><span>⚔️</span><b>BATTLE</b></button>
+ <button data-nav="clan"><span>🛡️</span><b>CLAN</b></button>
+ <button data-nav="events"><span>🎯</span><b>EVENTS</b></button>
 </div>
 </div>
 </section>
@@ -534,7 +541,11 @@ let owned=Array.isArray(savedProfile.owned)?savedProfile.owned.filter(x=>['nova'
 if(!owned.includes('nova'))owned.unshift('nova');
 let coins=Number.isFinite(savedProfile.coins)?Math.max(0,savedProfile.coins):250;
 let playerName=String(savedProfile.name||'').slice(0,16);
-function saveProfile(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({owned,coins,name:playerName,chosen}))}catch(_){}updateWallet()}
+let stats={matches:Math.max(0,Number(savedProfile.matches)||0),kills:Math.max(0,Number(savedProfile.kills)||0),wins:Math.max(0,Number(savedProfile.wins)||0),trophies:Math.max(0,Number(savedProfile.trophies)||0)};
+let claimed=Array.isArray(savedProfile.claimed)?savedProfile.claimed:[];
+let clubName=String(savedProfile.clubName||'').slice(0,20);
+let coinRush=!!savedProfile.coinRush;
+function saveProfile(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({owned,coins,name:playerName,chosen,matches:stats.matches,kills:stats.kills,wins:stats.wins,trophies:stats.trophies,claimed,clubName,coinRush}))}catch(_){}updateWallet()}
 function updateWallet(){$('coinCount').textContent='✦ '+coins;$('unlockCount').textContent=owned.length+' / 9 FIGHTERS';$('profileName').textContent=playerName||'Rookie'}
 const H={
 nova:{name:'Nova',role:'ALL-ROUND FIGHTER',desc:'A disciplined arena guardian. Balanced movement, reliable attacks and a pulse burst that hits in every direction.',hp:100,speed:3.25,damage:17,rate:340,color:'#4fc1dc',dark:'#205d78',cloth:'#293d55',accent:'#f2d28a',weapon:'pulse'},
@@ -628,6 +639,17 @@ function openCrate(kind){
  if(!pool.length){const refund=Math.floor(cost*.65);coins+=refund;$('crateResult').innerHTML='ALL FIGHTERS UNLOCKED!<br>Duplicate compensation: ✦ '+refund;saveProfile();return}
  const k=pool[Math.floor(Math.random()*pool.length)];owned.push(k);$('crateResult').innerHTML='NEW FIGHTER UNLOCKED!<br><b>'+H[k].name+'</b><br><span>'+rarity+' · '+H[k].role+'</span>';saveProfile();renderHero()
 }
+function openArenaPanel(section){const panel=$('arenaPanel'),body=$('panelBody');panel.classList.add('show');panel.setAttribute('aria-hidden','false');let title='',eyebrow='ARENA HUB',html='';
+if(section==='cards'){title='FIGHTER COLLECTION';html='<p class="panel-intro">Your unlocked fighters are ready to select. Locked fighters can be earned from the Shop crates.</p><div class="panel-grid">'+Object.keys(H).map(k=>{const h=H[k],isOwned=owned.includes(k);return '<div class="panel-tile panel-fighter '+(chosen===k?'selected':'')+'"><strong>'+h.name+'</strong><span class="rarity">'+(isOwned?'UNLOCKED':(h.rarity||'STARTER'))+'</span><small>'+h.role+'</small><small>HP '+h.hp+' · Speed '+h.speed+' · Power '+h.damage+'</small><button class="panel-action" data-pick="'+k+'" '+(!isOwned?'disabled':'')+'>'+(chosen===k?'SELECTED':isOwned?'SELECT FIGHTER':'LOCKED')+'</button></div>'}).join('')+'</div>'}
+else if(section==='clan'){title='CLUB HOUSE';html='<p class="panel-intro">Create a club identity for this browser profile. Club membership is saved on this device; online clan chat and shared membership are not connected yet.</p>'+(clubName?'<div class="panel-tile"><strong>🛡️ '+clubName+'</strong><small>Founder · Local club</small><small>Members: 1 · Your profile</small><button class="panel-action" id="leaveClub">LEAVE CLUB</button></div>':'<div class="panel-tile"><strong>START A CLUB</strong><small>Choose a name for your personal club profile.</small><input class="panel-input" id="clubNameInput" maxlength="20" placeholder="Club name"><button class="panel-action" id="createClub">CREATE CLUB</button></div>')+'<div class="panel-note">This is a local profile feature, not a shared multiplayer clan system.</div>'}
+else if(section==='quests'){title='CAREER OBJECTIVES';const tasks=[{id:'first-match',name:'First Steps',desc:'Finish 1 arena match',value:stats.matches,target:1,reward:60},{id:'bounty-hunter',name:'Bounty Hunter',desc:'Get 10 eliminations',value:stats.kills,target:10,reward:90},{id:'champion',name:'Arena Champion',desc:'Win 1 match',value:stats.wins,target:1,reward:120}];html='<p class="panel-intro">Complete objectives in matches to earn bonus coins. Progress is saved with your profile.</p>'+tasks.map(t=>{const done=t.value>=t.target,got=claimed.includes(t.id);return '<div class="panel-row"><div style="flex:1"><strong>'+t.name+'</strong><small>'+t.desc+' · '+Math.min(t.value,t.target)+' / '+t.target+'</small><div class="panel-meter"><i style="width:'+Math.min(100,t.value/t.target*100)+'%"></i></div></div><button class="panel-action" data-claim="'+t.id+'" '+(!done||got?'disabled':'')+'>'+(got?'CLAIMED':done?'CLAIM ✦ '+t.reward:'✦ '+t.reward)+'</button></div>'}).join('')}
+else if(section==='trophies'){title='TROPHY ROAD';const milestones=[{n:0,label:'Rookie',reward:'Starting rank'},{n:50,label:'Contender',reward:'50 trophies'},{n:150,label:'Veteran',reward:'150 trophies'},{n:300,label:'Elite',reward:'300 trophies'},{n:500,label:'Legend',reward:'500 trophies'}];html='<p class="panel-intro">Earn trophies from match placement: +30 for first, +15 for a top-three finish, and +5 otherwise.</p><div class="panel-tile"><strong style="font-size:28px">🏆 '+stats.trophies+'</strong><small>TOTAL TROPHIES · '+stats.wins+' WINS · '+stats.matches+' MATCHES</small></div>'+milestones.map(m=>'<div class="panel-row"><div><strong>'+m.label+'</strong><small>'+m.reward+'</small></div><strong>'+(stats.trophies>=m.n?'✓ REACHED':m.n+' 🏆')+'</strong></div>').join('')}
+else if(section==='events'){title='ARENA EVENTS';html='<p class="panel-intro">Limited-time style rewards you can activate for your next match. Events apply to your next match only.</p><div class="panel-tile"><strong>⚡ COIN RUSH</strong><small>Earn 50% more coins from your next completed match. Match placement and eliminations still determine your base reward.</small><button class="panel-action" id="coinRushBtn">'+(coinRush?'ACTIVE · NEXT MATCH':'ACTIVATE EVENT')+'</button></div><div class="panel-note">The arena currently supports Free-for-All combat. More playable event rules will be added when their match logic is implemented.</div>'}
+$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;body.innerHTML=html}
+$('panelClose').onclick=()=>{$('arenaPanel').classList.remove('show');$('arenaPanel').setAttribute('aria-hidden','true')};
+$('arenaPanel').addEventListener('click',e=>{if(e.target===$('arenaPanel'))$('panelClose').click();const pick=e.target.closest('[data-pick]');if(pick&&!pick.disabled){chosen=pick.dataset.pick;saveProfile();renderHero();openArenaPanel('cards')}const claim=e.target.closest('[data-claim]');if(claim&&!claim.disabled){const id=claim.dataset.claim,rewards={'first-match':60,'bounty-hunter':90,'champion':120};if(!claimed.includes(id)){claimed.push(id);coins+=rewards[id];saveProfile();openArenaPanel('quests')}}if(e.target.id==='createClub'){const v=$('clubNameInput').value.trim().replace(/[^a-zA-Z0-9 _-]/g,'').slice(0,20);if(v){clubName=v;saveProfile();openArenaPanel('clan')}}if(e.target.id==='leaveClub'){clubName='';saveProfile();openArenaPanel('clan')}if(e.target.id==='coinRushBtn'){coinRush=true;saveProfile();openArenaPanel('events')}});
+document.querySelectorAll('[data-nav]').forEach(btn=>btn.addEventListener('click',()=>{const dest=btn.dataset.nav;if(dest==='shop'){$('crateScreen').classList.add('show');$('crateResult').textContent='Choose a crate to reveal a fighter.'}else if(dest==='battle'){if(active){$('homeBtn').click()}else if(playerName){beginQueue()}else{$('nameScreen').classList.add('show')}}else if(dest==='cards'||dest==='clan'||dest==='quests'||dest==='trophies'||dest==='events')openArenaPanel(dest)}));
+document.querySelectorAll('.lobby-nav[data-nav]').forEach(btn=>btn.addEventListener('click',()=>document.querySelectorAll('.lobby-nav').forEach(b=>b.classList.toggle('nav-selected',b===btn))));
 $('cratesBtn').onclick=()=>{$('crateScreen').classList.add('show');$('crateResult').textContent='Choose a crate to reveal a fighter.'};
 $('crateClose').onclick=()=>$('crateScreen').classList.remove('show');
 document.querySelectorAll('.crate-option').forEach(btn=>btn.onclick=()=>openCrate(btn.dataset.crate));
@@ -833,7 +855,7 @@ function draw(){const now=performance.now(),dt=Math.min(50,now-(draw.l||now));dr
  L.sort((a,b)=>a[0]-b[0]);for(const o of L)o[1]();drawShots();drawFx();for(const e of allE())if(e.hp>0&&vis(e.x,e.y,90))overhead(e,e===player);ctx.restore();
  const vg=ctx.createRadialGradient(VW/2,VH/2,VH*.45,VW/2,VH/2,VW*.62);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,12,24,.35)');ctx.fillStyle=vg;ctx.fillRect(0,0,VW,VH);
  if(player&&player.hp>0&&player.hp/player.max<.3){const a=.3*(1-player.hp/player.max/.3)*(.6+.4*Math.sin(now/180)),rg=ctx.createRadialGradient(VW/2,VH/2,VH*.4,VW/2,VH/2,VW*.6);rg.addColorStop(0,'rgba(255,0,0,0)');rg.addColorStop(1,'rgba(255,30,30,'+a+')');ctx.fillStyle=rg;ctx.fillRect(0,0,VW,VH)}}function loop(now){if(!active||paused)return;let dt=Math.min(40,now-last);last=now;update(dt);draw();if(active&&!paused)requestAnimationFrame(loop)}
-function finish(){if(ended)return;ended=true;active=false;const myKills=scores[arenaSide]||0,rank=1+scores.filter((v,i)=>i!==arenaSide&&v>myKills).length,bonus=rank===1?40:rank<=3?20:0,earned=30+myKills*8+bonus;coins+=earned;saveProfile();const entities=[player,...remotePlayers,...bots],leaderSide=scores.reduce((best,v,i)=>v>scores[best]?i:best,0),leader=entities.find(e=>e&&e.side===leaderSide);sendArena({t:'arena_leave'});$('result').textContent=player.hp<=0?'ELIMINATED':(rank===1?'ARENA CHAMPION':'#'+rank+' FINISH');$('report').textContent='You scored '+myKills+' eliminations. Leader: '+(leader?leader.name:'Unknown')+' ('+scores[leaderSide]+' kills). Reward: ✦ '+earned+' coins.';$('deathBanner').classList.remove('show');$('overlay').classList.add('show')}
+function finish(){if(ended)return;ended=true;active=false;const myKills=scores[arenaSide]||0,rank=1+scores.filter((v,i)=>i!==arenaSide&&v>myKills).length,bonus=rank===1?40:rank<=3?20:0,baseEarned=30+myKills*8+bonus,earned=coinRush?Math.round(baseEarned*1.5):baseEarned;coinRush=false;stats.matches++;stats.kills+=myKills;if(rank===1)stats.wins++;stats.trophies+=rank===1?30:rank<=3?15:5;coins+=earned;saveProfile();const entities=[player,...remotePlayers,...bots],leaderSide=scores.reduce((best,v,i)=>v>scores[best]?i:best,0),leader=entities.find(e=>e&&e.side===leaderSide);sendArena({t:'arena_leave'});$('result').textContent=player.hp<=0?'ELIMINATED':(rank===1?'ARENA CHAMPION':'#'+rank+' FINISH');$('report').textContent='You scored '+myKills+' eliminations. Leader: '+(leader?leader.name:'Unknown')+' ('+scores[leaderSide]+' kills). Reward: ✦ '+earned+' coins.'+(earned>baseEarned?' Coin Rush bonus included.':'');$('deathBanner').classList.remove('show');$('overlay').classList.add('show')}
 function menu(){active=false;paused=false;arenaOnline=false;hideWaiting();clearInterval(queueTick);if(arenaSocket){sendArena({t:'arena_leave'});arenaSocket.close();arenaSocket=null}$('queueStatus').classList.remove('show');$('playBtn').disabled=false;$('game').classList.remove('active');$('home').classList.add('active')}
 function pause(){if(!active||ended)return;paused=!paused;$('pauseBtn').textContent=paused?'▶ Resume':'Ⅱ Pause';if(!paused){last=performance.now();requestAnimationFrame(loop)}}
 function sendArena(data){if(arenaSocket&&arenaSocket.readyState===WebSocket.OPEN)arenaSocket.send(JSON.stringify(data))}
