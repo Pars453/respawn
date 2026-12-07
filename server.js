@@ -93,7 +93,7 @@ const clients = new Set();
 let waiting = null;                                   // Clash of Vikings queue
 const ARENA_WAIT_MS = 12000;
 const ARENA_MAX_PLAYERS = 10;
-const ARENA_FIGHTERS = new Set(['nova','bramble','zip','ember','frost','rook','volt','mako','wisp']);
+const ARENA_FIGHTERS = new Set(['nova','bramble','zip','ember','frost','rook','volt','mako','wisp','atlas','riff','lyra']);
 let arenaWaiting = [];
 let arenaQueueTimer = null;
 
@@ -295,7 +295,7 @@ function startArenaMatch(players) {
     const p = match.players[side];
     return p
       ? { name: p.arenaName, fighter: p.arenaFighter, side, bot: false }
-      : { name: ['Guard','Scout','Ranger','Vanguard','Striker'][side % 5] + ' Bot', fighter: ['nova','bramble','zip','ember','frost','rook','volt','mako','wisp'][side % 9], side, bot: true };
+      : { name: ['Guard','Scout','Ranger','Vanguard','Striker'][side % 5] + ' Bot', fighter: ['nova','bramble','zip','ember','frost','rook','volt','mako','wisp','atlas','riff','lyra'][side % 12], side, bot: true };
   });
   match.players.forEach((p, side) => p.send({
     t: 'arena_start', matchId: match.id, seed: match.seed, side,
@@ -308,14 +308,18 @@ function relayArena(c, type, m) {
   if (!match || match.closed) return;
   if (type === 'arena_state') {
     const x = Number(m.x), y = Number(m.y), hp = Number(m.hp), max = Number(m.max), power = Number(m.power), face = Number(m.face);
+    const vx = Number(m.vx), vy = Number(m.vy), buffTime = Number(m.buffTime), buffSpeed = Number(m.buffSpeed), buffDamage = Number(m.buffDamage), buffRate = Number(m.buffRate), shield = Number(m.shield), slow = Number(m.slow), charge = Number(m.charge);
     if (![x,y,hp,face].every(Number.isFinite) || x < 0 || x > 2600 || y < 0 || y > 1800) return;
+    const bounded = (v, fallback, lo, hi) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : fallback;
     for (const other of match.players) if (other !== c && !other.dead && other.arenaMatch === match)
-      other.send({ t: type, side: c.arenaSide, x, y, hp: Math.max(0, Math.min(400, hp)), max: Number.isFinite(max) ? Math.max(1, Math.min(400, max)) : 120, power: Number.isFinite(power) ? Math.max(0, Math.min(20, Math.floor(power))) : 0, face, name: c.arenaName });
+      other.send({ t: type, side: c.arenaSide, x, y, vx: bounded(vx,0,-20,20), vy: bounded(vy,0,-20,20), hp: Math.max(0, Math.min(400, hp)), max: Number.isFinite(max) ? Math.max(1, Math.min(400, max)) : 120, power: Number.isFinite(power) ? Math.max(0, Math.min(20, Math.floor(power))) : 0, buffTime: bounded(buffTime,0,0,10000), buffSpeed: bounded(buffSpeed,1,.5,2), buffDamage: bounded(buffDamage,1,.5,3), buffRate: bounded(buffRate,1,.3,2), shield: bounded(shield,0,0,10000), slow: bounded(slow,0,0,10000), charge: bounded(charge,0,0,100), face, name: c.arenaName });
   } else {
     const x=Number(m.x), y=Number(m.y), vx=Number(m.vx), vy=Number(m.vy), damage=Number(m.damage), shotType=String(m.shotType||'bolt');
-    if (![x,y,vx,vy,damage].every(Number.isFinite) || Math.abs(vx)>20 || Math.abs(vy)>20 || damage<1 || damage>60 || !['bolt','spread','heavy'].includes(shotType)) return;
+    const life=Number(m.life), splash=Number(m.splash), slow=Number(m.slow), pierce=Number(m.pierce), homing=!!m.homing;
+    if (![x,y,vx,vy,damage].every(Number.isFinite) || x<0 || x>2600 || y<0 || y>1800 || Math.abs(vx)>20 || Math.abs(vy)>20 || damage<1 || damage>60 || !['bolt','spread','heavy','lob'].includes(shotType)) return;
+    const bounded = (v, fallback, lo, hi) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : fallback;
     for (const other of match.players) if (other !== c && !other.dead && other.arenaMatch === match)
-      other.send({ t: type, side: c.arenaSide, x, y, vx, vy, damage, shotType });
+      other.send({ t: type, side: c.arenaSide, x, y, vx, vy, damage, shotType, life: bounded(life,75,1,300), splash: bounded(splash,0,0,220), slow: bounded(slow,0,0,5000), pierce: bounded(pierce,0,0,10), homing });
   }
 }
 function leaveArena(c) {
