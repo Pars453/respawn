@@ -799,37 +799,77 @@ function special(p=player){
  }
 }
 function nearestEnemy(e){return [player,...remotePlayers,...bots].filter(o=>o&&o!==e&&o.side!==e.side&&o.hp>0).sort((a,b)=>dist(e,a)-dist(e,b))[0]}
-function ai(e,dt){if(e.hp<=0)return;
-const enemies=[player,...remotePlayers,...bots].filter(o=>o&&o!==e&&o.hp>0&&o.side!==e.side),foe=enemies.sort((a,b)=>dist(e,a)-dist(e,b))[0],low=e.hp/e.max<.38,near=foe&&dist(e,foe)<520;
-let target=null,goalType='cube';
-const cubes=shards.map(c=>({c,d:dist(e,c)})).sort((a,b)=>a.d-b.d);
-const boxes=powerBoxes.map(b=>({b,d:dist(e,b)})).sort((a,b)=>a.d-b.d);
-if(foe&&near){goalType='fight';target=foe}
-else if(cubes.length&&((e.power<4)||!foe||dist(e,foe)>330)){target=cubes[0].c}
-else if(boxes.length&&e.power<6){target=boxes[0].b;goalType='box'}
-else if(foe){target=foe;goalType='fight'}
-if(!target)target={x:WW/2,y:WH/2};
-let dx=target.x-e.x,dy=target.y-e.y,d=Math.hypot(dx,dy)||1;
-if(goalType==='fight'&&foe){
- const fd=dist(e,foe),ideal=e.type==='bramble'?145:e.type==='ember'?360:e.type==='rook'?230:205;
- const blockedShot=!(KITS[e.type]&&(KITS[e.type].pattern==='lob-ice'||KITS[e.type].pattern==='lob-shell'))&&blocked(e,foe);
- e.face=Math.atan2(foe.y+foe.vy*9-e.y,foe.x+foe.vx*9-e.x);
- if(low&&fd<300){move(e,-dx,-dy,dt)}
- else if(fd>ideal+45){move(e,dx,dy,dt)}
- else if(fd<ideal-65){move(e,-dx,-dy,dt)}
- else if(rand(0,1)<.025){move(e,-dy,dx,dt)}
- if(fd<Math.min(520,(KITS[e.type]||KITS.nova).range)&&!blockedShot){
-  const lead=9;fire(e,foe.x+foe.vx*lead+rand(-7,7),foe.y+foe.vy*lead+rand(-7,7))
+function ai(e,dt){
+ if(e.hp<=0)return;
+ const all=[player,...remotePlayers,...bots].filter(o=>o&&o!==e&&o.hp>0&&o.side!==e.side);
+ const kit=KITS[e.type]||KITS.nova,range=kit.range||420,health=e.hp/e.max;
+ const enemies=all.map(o=>({o,d:dist(e,o)})).sort((a,b)=>{
+  const sa=a.d+(a.o.hp/a.o.max)*95-(a.o.power||0)*8;
+  const sb=b.d+(b.o.hp/b.o.max)*95-(b.o.power||0)*8;
+  return sa-sb;
+ });
+ const foe=enemies.length?enemies[0].o:null,fd=foe?dist(e,foe):Infinity;
+ const cubes=shards.map(c=>({c,d:dist(e,c)})).sort((a,b)=>a.d-b.d);
+ const boxes=powerBoxes.map(b=>({b,d:dist(e,b)})).sort((a,b)=>a.d-b.d);
+ let goal=null,goalType='center';
+ const urgentLoot=(e.power||0)<2&&cubes.length;
+ if(urgentLoot&&(!foe||fd>range*.72)){goal=cubes[0].c;goalType='cube'}
+ else if(boxes.length&&(e.power||0)<4&&(!foe||fd>range*.85)){goal=boxes[0].b;goalType='box'}
+ else if(cubes.length&&(e.power||0)<5&&(!foe||fd>range*1.05)){goal=cubes[0].c;goalType='cube'}
+ else if(foe){goal=foe;goalType='fight'}
+ else if(cubes.length){goal=cubes[0].c;goalType='cube'}
+ else if(boxes.length){goal=boxes[0].b;goalType='box'}
+ if(!goal)goal={x:WW/2,y:WH/2};
+ const dx=goal.x-e.x,dy=goal.y-e.y,d=Math.hypot(dx,dy)||1;
+ let dodgeX=0,dodgeY=0,bestDanger=0;
+ for(const shot of shots){
+  if(shot.team===e.side)continue;
+  const rx=e.x-shot.x,ry=e.y-shot.y,vx=shot.vx,vy=shot.vy,v2=vx*vx+vy*vy||1;
+  const t=clamp(-(rx*vx+ry*vy)/v2,0,13);
+  const cx=shot.x+vx*t,cy=shot.y+vy*t,miss=Math.hypot(e.x-cx,e.y-cy);
+  const danger=e.r+18+Math.hypot(vx,vy)*.8;
+  if(miss<danger&&t<12){
+   const urgency=(danger-miss+1)/(t+2);
+   if(urgency>bestDanger){
+    bestDanger=urgency;
+    const side=(rx*vx+ry*vy)>=0?1:-1,len=Math.hypot(vx,vy)||1;
+    dodgeX=(-vy/len)*side;dodgeY=(vx/len)*side;
+   }
+  }
  }
- if(e.charge>=100&&fd<360&&e.skill<=0){special(e);e.skill=9000}if(e.type==='bramble'&&low&&e.skill<=0){e.hp=Math.min(e.max,e.hp+35);e.skill=10000}
- // Strafe away from incoming enemy projectiles instead of standing still.
- const incoming=shots.find(q=>q.team!==e.side&&segmentCircleHit(q.x,q.y,q.x+q.vx*7,q.y+q.vy*7,e.x,e.y,e.r+24));
- if(incoming){const side=Math.atan2(e.y-incoming.y,e.x-incoming.x)+Math.PI/2;move(e,Math.cos(side),Math.sin(side),dt*.85)}
-}else{
- if(d>24)move(e,dx,dy,dt);
- if(goalType==='box'&&d<420){e.face=Math.atan2(dy,dx);fire(e,target.x,target.y)}if(foe&&dist(e,foe)<360&&!blocked(e,foe)){e.face=Math.atan2(foe.y-e.y,foe.x-e.x);fire(e,foe.x,foe.y)}
+ if(goalType==='fight'&&foe){
+  const ideal=e.type==='bramble'||e.type==='mako'?Math.min(125,range*.78):e.type==='ember'?range*.78:e.type==='rook'?range*.68:range*.62;
+  const visible=!blocked(e,foe),low=health<.32;
+  const lead=clamp(fd/Math.max(kit.speed,1),2,16);
+  e.face=Math.atan2(foe.y+foe.vy*lead-e.y,foe.x+foe.vx*lead-e.x);
+  let mx=0,my=0;
+  if(low&&fd<range*.85){mx-=dx/d;my-=dy/d}
+  else if(fd>ideal+30){mx+=dx/d;my+=dy/d}
+  else if(fd<ideal-35){mx-=dx/d;my-=dy/d}
+  if(e.aiStrafeTime==null||e.aiStrafeTime<=0){e.aiStrafe=Math.random()<.5?-1:1;e.aiStrafeTime=650+Math.random()*650}
+  e.aiStrafeTime-=dt;
+  if(fd<range*1.12){mx+=(-dy/d)*e.aiStrafe*.72;my+=(dx/d)*e.aiStrafe*.72}
+  if(bestDanger>0){mx+=dodgeX*1.65;my+=dodgeY*1.65}
+  if(mx||my)move(e,mx,my,dt);
+  if(visible&&fd<range*1.08){
+   const spread=fd>range*.75?3:1.4;
+   fire(e,foe.x+foe.vx*lead+(Math.random()-.5)*spread,foe.y+foe.vy*lead+(Math.random()-.5)*spread);
+  }
+  if(e.charge>=100&&fd<Math.min(390,range*.9))special(e);
+ }else{
+  let mx=d>22?dx/d:0,my=d>22?dy/d:0;
+  if(bestDanger>0){mx+=dodgeX*1.5;my+=dodgeY*1.5}
+  if(mx||my)move(e,mx,my,dt);
+  if(goalType==='box'&&d<range*.9){e.face=Math.atan2(dy,dx);fire(e,goal.x,goal.y)}
+  if(foe&&fd<range*.92&&!blocked(e,foe)){
+   e.face=Math.atan2(foe.y+foe.vy*5-e.y,foe.x+foe.vx*5-e.x);
+   fire(e,foe.x+foe.vx*5,foe.y+foe.vy*5);
+   if(e.charge>=100&&fd<Math.min(360,range*.82))special(e);
+  }
+ }
+ e.skill=Math.max(0,e.skill-dt);
+ if(e.slow>0)e.slow=Math.max(0,e.slow-dt);
 }
-e.skill=Math.max(0,e.skill-dt);if(e.slow>0)e.slow=Math.max(0,e.slow-dt)}
 function collect(e){for(let i=shards.length-1;i>=0;i--)if(dist(e,shards[i])<e.r+15){e.power=(e.power||0)+1;e.max+=14;e.hp=Math.min(e.max,e.hp+14);shards.splice(i,1)}}
 function dropPowerCubes(e){if(e.deadHandled)return;e.deadHandled=true;killFx(e);const count=Math.min(12,e.power||0);for(let i=0;i<count;i++){const a=i*Math.PI*2/Math.max(1,count),r=12+(i%3)*8;shards.push({x:clamp(e.x+Math.cos(a)*r,25,WW-25),y:clamp(e.y+Math.sin(a)*r,25,WH-25),spin:rand(0,6)})}e.power=0}
 function eliminate(e){if(e&&e.hp<=0)dropPowerCubes(e)}
