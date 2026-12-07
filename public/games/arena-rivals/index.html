@@ -459,6 +459,20 @@ html,body{overscroll-behavior:none;overflow-x:hidden}
  #home .lobby-bottom-nav button b{font-size:8px}
 }
 
+/* Keep the complete fighter roster visible in the main lobby */
+#home{overflow:visible!important}
+#home .home-inner{height:auto!important;overflow:visible!important}
+#home .fighter-dock{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:6!important;flex:0 0 auto!important;width:min(100%,900px)!important;min-height:100px!important;margin:12px auto!important}
+#home #brawlerGrid{display:grid!important;grid-template-columns:repeat(9,minmax(0,1fr))!important;gap:7px!important;overflow-x:auto!important;overflow-y:visible!important;visibility:visible!important;opacity:1!important;padding:5px 3px 9px!important}
+#home #brawlerGrid .hero-pick{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;min-height:88px!important;padding:5px 3px!important;visibility:visible!important;opacity:1!important}
+#home #brawlerGrid .fighter-thumb{display:block!important;width:48px!important;height:48px!important;flex:0 0 48px!important;overflow:visible!important}
+#home #brawlerGrid .fighter-pick-name{display:block!important;font-size:10px!important;line-height:1.1!important}
+#home #brawlerGrid .hero-pick .rarity{display:block!important;font-size:7px!important;line-height:1!important}
+@media(max-width:760px){
+ #home #brawlerGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #home #brawlerGrid .hero-pick{min-height:76px!important}
+ #home #brawlerGrid .fighter-thumb{width:40px!important;height:40px!important;flex-basis:40px!important}
+}
 /* More grounded, semi-3D arena finish */
 #game .stage{background:#263a36;border:3px solid #65756e;box-shadow:0 7px 0 #17231f,0 22px 45px #07110f99}
 #game .stage canvas{filter:saturate(.78) contrast(1.12) brightness(.94)}
@@ -626,7 +640,7 @@ ${gear}
 ` }
 function renderHero(){
  const h=H[chosen];svg.innerHTML=heroSvg(chosen);$('heroName').textContent=h.name.toUpperCase();$('heroRole').textContent=h.role;$('heroDesc').textContent=h.desc+' SUPER · '+SUPER_INFO[chosen].name+': '+SUPER_INFO[chosen].detail;$('healthNum').textContent=h.hp;$('speedNum').textContent=h.speed;$('powerNum').textContent=h.damage;$('healthMeter').style.width=Math.round(h.hp/170*100)+'%';$('speedMeter').style.width=Math.round(h.speed/4.3*100)+'%';$('powerMeter').style.width=Math.round(h.damage/25*100)+'%';
- $('brawlerGrid').innerHTML=Object.keys(H).map(k=>{const v=H[k],isOwned=owned.includes(k);return '<button class="hero-pick '+(k===chosen?'selected ':'')+(!isOwned?'locked':'')+'" data-hero="'+k+'">'+v.name.toUpperCase()+'<span class="rarity">'+(isOwned?'UNLOCKED':v.rarity||'STARTER')+'</span></button>'}).join('');
+ $('brawlerGrid').innerHTML=Object.keys(H).map(k=>{const v=H[k],isOwned=owned.includes(k);return '<button class="hero-pick '+(k===chosen?'selected ':'')+(!isOwned?'locked':'')+'" data-hero="'+k+'"><svg class="fighter-thumb" viewBox="0 0 360 390" aria-hidden="true">'+heroSvg(k)+'</svg><span class="fighter-pick-name">'+v.name.toUpperCase()+'</span><span class="rarity">'+(isOwned?'UNLOCKED':v.rarity||'STARTER')+'</span></button>'}).join('');
  $('brawlerGrid').querySelectorAll('.hero-pick').forEach(btn=>btn.onclick=()=>{const k=btn.dataset.hero;if(!owned.includes(k)){$('crateScreen').classList.add('show');$('crateResult').textContent=H[k].name+' is locked. Open crates to unlock it.';return}chosen=k;saveProfile();renderHero()});
  svg.classList.remove('bump');void svg.offsetWidth;svg.classList.add('bump');updateWallet()
 }
