@@ -128,7 +128,7 @@ function bot(p,dt){
  if(b<0){p.tg=-1;return}
  for(const d of D4){const a=cx+d[0],e=cz+d[1];if(fl(a,e)&&!B[e*GW+a]){const v=f[e*GW+a];if(v>=0&&v<b){b=v;tx=a;tz=e}}}
  const gx=tx+.5-p.x,gz=tz+.5-p.z,l=Math.hypot(gx,gz)||1,s=2.3*dt;
- mv(p,gx/l*s,gz/l*s);let da=Math.atan2(gx,gz)-p.h;da=Math.atan2(Math.sin(da),Math.cos(da));p.h+=da*Math.min(1,dt*9);p.ph+=dt*9;p.mv=1}
+ mv(p,gx/l*s,gz/l*s);let da=Math.atan2(gx,-gz)-p.h;da=Math.atan2(Math.sin(da),Math.cos(da));p.h+=da*Math.min(1,dt*9);p.ph+=dt*9;p.mv=1}
 /* ---------- player actions ---------- */
 function near(){const p=P[0];if(!p.alive)return null;
  if(bodies.some(b=>di(b,p)<3.2))return{k:'rep',txt:'R · REPORT BODY'};
@@ -177,7 +177,7 @@ function resume(){if(st!='res')return;$('mo').classList.remove('on');bodies.forE
 function tick(dt){
  const p=P[0];
  let ix=(keys.d?1:0)-(keys.a?1:0)+js.x,iz=(keys.w?1:0)-(keys.s?1:0)+js.y;const l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l}
- p.mv=0;if(l>.05){const s=2.6*dt;mv(p,(Math.sin(p.h)*iz-Math.cos(p.h)*ix)*s,(Math.cos(p.h)*iz+Math.sin(p.h)*ix)*s);p.ph+=dt*9;p.mv=1}
+ p.mv=0;if(l>.05){const speed=2.6*dt,dx=ix*speed,dz=-iz*speed;mv(p,dx,dz);p.h=Math.atan2(dx,-dz);p.ph+=dt*9;p.mv=1}
  for(const o of P)if(o.id)bot(o,dt);
  if(st!='play')return;
  if(lights>0)lights-=dt;if(sabCd>0)sabCd-=dt;if(p.imp&&p.cd>0)p.cd-=dt;if(tt>0){tt-=dt;if(tt<=0)$('ms').style.opacity=0}
@@ -231,10 +231,10 @@ function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-lt0)/1000|
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(e.repeat)return;if(k=='e')usePress();if(k=='q')doKill();if(k=='r')doRep();if(k=='f')doSab()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0;th=0});
 
-addEventListener('mousemove',e=>{if(st==='play'&&P[0]){const wx=(e.clientX-view.ox)/view.scale,wz=(e.clientY-view.oy)/view.scale;P[0].h=Math.atan2(wx-P[0].x,wz-P[0].z)}});
+addEventListener('mousemove',e=>{if(st==='play'&&P[0]){const wx=(e.clientX-view.ox)/view.scale,wz=(e.clientY-view.oy)/view.scale;P[0].h=Math.atan2(wx-P[0].x,-(wz-P[0].z))}});
 let lk=null;
 $('c').addEventListener('touchstart',e=>{for(const t of e.changedTouches)if(t.clientX>innerWidth*.35&&!lk)lk={id:t.identifier,x:t.clientX,y:t.clientY}},{passive:true});
-$('c').addEventListener('touchmove',e=>{if(!lk||st!='play')return;for(const t of e.changedTouches)if(t.identifier==lk.id){P[0].h=Math.atan2((t.clientX-innerWidth/2),(t.clientY-innerHeight/2));lk.x=t.clientX;lk.y=t.clientY}},{passive:true});
+$('c').addEventListener('touchmove',e=>{if(!lk||st!='play')return;for(const t of e.changedTouches)if(t.identifier==lk.id){P[0].h=Math.atan2((t.clientX-innerWidth/2),-(t.clientY-innerHeight/2));lk.x=t.clientX;lk.y=t.clientY}},{passive:true});
 const te=e=>{if(lk)for(const t of e.changedTouches)if(t.identifier==lk.id)lk=null};$('c').addEventListener('touchend',te);$('c').addEventListener('touchcancel',te);
 const S=$('stk'),K=$('kn');let jp=null;
 function sj(e){const r=S.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const l=Math.hypot(x,y),m=r.width/2.6;if(l>m){x*=m/l;y*=m/l}js.x=x/m;js.y=-y/m;K.style.transform=`translate(${x}px,${y}px)`}
