@@ -61,6 +61,21 @@ const THREE={
 };
 const rd=new THREE.WebGLRenderer(),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera();
 const M4=new THREE.Matrix4(),CC=new THREE.Color(),D4=[[0,-1],[1,0],[0,1],[-1,0]],cells=[];
+/* Restore the ship grid and game assets removed during the 2D renderer conversion. */
+const GW=48,GH=32,F=new Uint8Array(GW*GH),B=new Uint8Array(GW*GH),fl=(x,y)=>x<0||y<0||x>=GW||y>=GH?0:F[y*GW+x];
+const RM=[['Cafeteria',16,1,14,8,0x6f8aa0,26,'Download data'],['Medbay',4,2,8,7,0x6fa896,9,'Submit scan'],['Weapons',36,2,9,7,0x8b7fa0,41,'Clear asteroids'],['Electrical',4,13,8,8,0xa38b5f,10,'Fix wiring'],['Storage',14,14,10,9,0x8d8575,17,'Fuel engines'],['Navigation',40,13,7,8,0x6b93b6,45,'Chart course'],['Reactor',1,24,9,7,0xa86f6f,3,'Start reactor'],['Comms',22,25,9,6,0x7b917b,26,'Upload data'],['Shields',36,24,9,7,0x9a7aa3,38,'Prime shields']];
+const CO=[[30,4,6,2],[12,4,4,2],[21,9,2,5],[42,9,2,4],[41,21,2,3],[12,16,2,2],[22,23,2,2],[31,27,5,2],[6,21,2,3],[6,9,2,4]];
+const put=(x,y,w,h,v)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)F[j*GW+i]=v};
+RM.forEach((r,i)=>put(r[1],r[2],r[3],r[4],i+1));CO.forEach(c=>put(c[0],c[1],c[2],c[3],10));
+for(let j=4;j<7;j++)for(let i=22;i<25;i++)B[j*GW+i]=1;
+for(let j=27;j<29;j++)for(let i=5;i<7;i++)B[j*GW+i]=1;
+const CR=[[18,17],[19,17],[16,19],[21,19],[22,19]];CR.forEach(c=>B[c[1]*GW+c[0]]=1);
+RM.forEach(r=>B[r[2]*GW+r[6]]=1);
+const COL=[['Red',0xd23a3a],['Blue',0x2f5fe0],['Green',0x1f9a44],['Pink',0xf06aa8],['Orange',0xf08a22],['Yellow',0xf2d93a],['Black',0x3a424f],['White',0xe6ecf0],['Purple',0x7a3fc8],['Cyan',0x3fd8e6]];
+const bean=()=>new THREE.Group();
+const tgG=new THREE.ConeGeometry(.1,.2,8),tgM=new THREE.MeshBasicMaterial({color:0xff3a3a});
+const scr=RM.map(()=>({color:{setHex(){}}}));
+const mk=RM.map(()=>({visible:false,rotation:{y:0},position:{y:1.55}}));
 for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(fl(x,y))cells.push([x,y]);
 const inst=(g,m,n)=>new THREE.InstancedMesh(g,m,n),lam=c=>new THREE.MeshLambertMaterial({color:c});
 let view={scale:1,ox:0,oy:0,d:1};
