@@ -34,7 +34,7 @@ p{color:#a9bfca;margin:0 0 12px}
 #ch{height:110px;overflow:auto;padding:8px;background:#08141e;border-radius:8px;font-size:12px}#ch div{padding:2px 0}
 </style></head><body>
 <canvas id=c></canvas>
-<div id=hud><div id=tl><b id=tt2></b><div id=tli></div><div id=tb><div id=tp></div></div></div><div id=role></div><canvas id=mm width=192 height=128></canvas><div id=cx></div><div id=pr></div><div id=pbw><div id=pb></div></div><div id=ms></div>
+<div id=hud><div id=tl><b id=tt2></b><div id=tli></div><div id=tb><div id=tp></div></div></div><div id=role></div><canvas id=mm width=192 height=128></canvas><div id=pr></div><div id=pbw><div id=pb></div></div><div id=ms></div>
 <div id=stk><div id=kn></div></div><div class=ab><button id=bR>REPORT</button><button id=bU>USE</button><button id=bK>KILL</button><button id=bF>LIGHTS</button></div></div>
 <div class="ov on" id=mn><div class=card><div class=k>KEPLER-9 · DEEP SPACE INCIDENT</div><h1>STARFALL<br><b>SABOTAGE</b></h1><p>10 on board, 2 impostors. Finish your tasks, find bodies, call meetings and vote out the traitors. Or be the traitor.</p><div class=row id=rp><button class=btn data-p=0>CREWMATE</button><button class=btn data-p=1>IMPOSTOR</button><button class="btn on" data-p=2>RANDOM</button></div><button class="btn go" id=go>▶ PLAY</button><p style="font-size:11px;margin:12px 0 8px">WASD move · mouse aim · hold E to use · Q kill · R report · F lights out. Touch: left stick moves, drag to aim.</p><a href=/ style="color:#8fb7c4;font-size:12px">← Back to Respawn</a></div></div>
 <div class=ov id=mo><div class=card><div class=k>EMERGENCY MEETING · <span id=mtm>24s</span></div><h1 id=mh style="font-size:24px;letter-spacing:-.5px;line-height:1.15"></h1><div id=mg></div><div id=ch></div><button class=btn id=sk>SKIP VOTE</button></div></div>
@@ -183,8 +183,8 @@ function hud(){const p=P[0];
  mc.fillStyle=hx(COL[0][1]);mc.beginPath();mc.arc(p.x*4,p.z*4,3.5,0,TAU);mc.fill();mc.strokeStyle='#fff';mc.lineWidth=1.5;mc.beginPath();mc.moveTo(p.x*4,p.z*4);mc.lineTo(p.x*4+Math.sin(p.h)*9,p.z*4+Math.cos(p.h)*9);mc.stroke()}
 function draw(dt){
  clk+=dt;
- const w=innerWidth,h=innerHeight,p=P[0],tile=Math.min((w-28)/GW,(h-28)/GH);
- view.scale=tile;view.ox=(w-GW*tile)/2;view.oy=(h-GH*tile)/2;
+ const w=innerWidth,h=innerHeight,p=P[0],tile=Math.min(w/22,h/16);
+ view.scale=tile;view.ox=w/2-p.x*tile;view.oy=h/2-p.z*tile;
  ctx.setTransform(view.d,0,0,view.d,0,0);
  const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#101b31');bg.addColorStop(.55,'#17283a');bg.addColorStop(1,'#0b1525');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
  ctx.save();ctx.translate(view.ox,view.oy);ctx.scale(tile,tile);
@@ -200,7 +200,7 @@ function draw(dt){
  bodies.forEach(b=>drawBean2D(b.x,b.z,b.id,0,true));P.forEach(q=>{if(q.alive)drawBean2D(q.x,q.z,q.id,q.h,q===p)});ctx.restore();
 }
 function drawBean2D(x,y,id,angle,isPlayer){
- const base=hx(COL[id][1]);ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+ const base=hx(COL[id][1]);ctx.save();ctx.translate(x,y);ctx.rotate(angle+Math.PI);
  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(0,.27,.42,.23,0,0,TAU);ctx.fill();
  ctx.fillStyle=base;ctx.strokeStyle='#111827';ctx.lineWidth=.15;ctx.beginPath();ctx.roundRect(-.37,-.16,.24,.52,.13);ctx.fill();ctx.stroke();
  const g=ctx.createLinearGradient(-.3,-.45,.32,.4);g.addColorStop(0,'#ffffff');g.addColorStop(.18,base);g.addColorStop(.72,base);g.addColorStop(1,'#182333');ctx.fillStyle=g;ctx.strokeStyle='#101827';ctx.lineWidth=.16;ctx.beginPath();ctx.roundRect(-.34,-.49,.68,1.02,.28);ctx.fill();ctx.stroke();
