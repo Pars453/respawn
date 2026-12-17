@@ -217,12 +217,11 @@ function draw(dt){
 }
 function drawVision(p,w,h,tile){
  ctx.save();ctx.setTransform(view.d,0,0,view.d,0,0);
- const cx=w/2,cy=h/2,range=9.2,fov=1.92,rays=112;
- // Fill the area outside the vision cone. Using an even-odd cut-out keeps
- // the already-rendered map untouched inside the visible area.
+ const cx=w/2,cy=h/2,range=9.2,rays=240;
+ // Full 360-degree visibility, still blocked by walls and map boundaries.
  ctx.beginPath();ctx.rect(0,0,w,h);ctx.moveTo(cx,cy);
  for(let i=0;i<=rays;i++){
-  const a=p.h-fov/2+fov*i/rays,dx=Math.sin(a),dz=-Math.cos(a);let dist=0;
+  const a=TAU*i/rays,dx=Math.sin(a),dz=-Math.cos(a);let dist=0;
   for(;dist<range;dist+=.055){if(blocked(p.x+dx*dist,p.z+dz*dist)){dist=Math.max(0,dist-.07);break}}
   const wx=p.x+dx*dist,wz=p.z+dz*dist;ctx.lineTo(cx+(wx-p.x)*tile,cy+(wz-p.z)*tile);
  }
