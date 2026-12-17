@@ -225,7 +225,7 @@ function drawVision(p,w,h,tile){
   for(;dist<range;dist+=.055){if(blocked(p.x+dx*dist,p.z+dz*dist)){dist=Math.max(0,dist-.07);break}}
   const wx=p.x+dx*dist,wz=p.z+dz*dist;ctx.lineTo(cx+(wx-p.x)*tile,cy+(wz-p.z)*tile);
  }
- ctx.closePath();ctx.fillStyle='rgba(0,0,0,.94)';ctx.fill('evenodd');ctx.restore();
+ ctx.closePath();ctx.fillStyle='rgba(145,153,163,.68)';ctx.fill('evenodd');ctx.restore();
 }
 function drawBean2D(x,y,id,angle,isPlayer){
  const base=hx(COL[id][1]);ctx.save();ctx.translate(x,y);ctx.rotate(angle+Math.PI);
