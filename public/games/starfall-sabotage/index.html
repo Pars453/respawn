@@ -231,13 +231,43 @@ function drawVision(p,w,h,tile){
  ctx.shadowBlur=0;ctx.restore();
 }
 function drawBean2D(x,y,id,angle,isPlayer){
- const base=hx(COL[id][1]);ctx.save();ctx.translate(x,y);ctx.rotate(angle+Math.PI);
- ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(0,.27,.42,.23,0,0,TAU);ctx.fill();
- ctx.fillStyle=base;ctx.strokeStyle='#111827';ctx.lineWidth=.15;ctx.beginPath();ctx.roundRect(-.37,-.16,.24,.52,.13);ctx.fill();ctx.stroke();
- const g=ctx.createLinearGradient(-.3,-.45,.32,.4);g.addColorStop(0,'#ffffff');g.addColorStop(.18,base);g.addColorStop(.72,base);g.addColorStop(1,'#182333');ctx.fillStyle=g;ctx.strokeStyle='#101827';ctx.lineWidth=.16;ctx.beginPath();ctx.roundRect(-.34,-.49,.68,1.02,.28);ctx.fill();ctx.stroke();
- ctx.fillStyle='rgba(255,255,255,.32)';ctx.beginPath();ctx.ellipse(-.13,-.31,.13,.2,-.45,0,TAU);ctx.fill();
- const vg=ctx.createLinearGradient(-.2,-.28,.24,.08);vg.addColorStop(0,'#eaffff');vg.addColorStop(.28,'#9deeff');vg.addColorStop(.72,'#4d9ebd');vg.addColorStop(1,'#214c70');ctx.fillStyle=vg;ctx.strokeStyle='#152b42';ctx.lineWidth=.095;ctx.beginPath();ctx.ellipse(.09,-.12,.25,.18,-.12,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.ellipse(.015,-.2,.09,.045,-.3,0,TAU);ctx.fill();
- if(isPlayer){ctx.strokeStyle='#fff5b0';ctx.lineWidth=.055;ctx.beginPath();ctx.arc(0,0,.58,0,TAU);ctx.stroke()}ctx.restore();
+ const base=hx(COL[id][1]);
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle+Math.PI);
+ // Soft floor shadow keeps the little astronaut grounded.
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,.31,.43,.23,0,0,TAU);ctx.fill();
+ // Compact life-support pack peeks out from behind the suit.
+ ctx.fillStyle='#182431';ctx.strokeStyle='#0b121b';ctx.lineWidth=.12;
+ ctx.beginPath();ctx.roundRect(.23,-.19,.25,.53,.1);ctx.fill();ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(.29,-.12,.08,.31);
+ // Two short separated boots, rather than a single flat lower body.
+ const boot=ctx.createLinearGradient(0,.23,0,.66);boot.addColorStop(0,base);boot.addColorStop(1,'#172330');
+ ctx.fillStyle=boot;ctx.strokeStyle='#101827';ctx.lineWidth=.12;
+ ctx.beginPath();ctx.roundRect(-.3,.2,.24,.42,.11);ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.roundRect(.06,.2,.24,.42,.11);ctx.fill();ctx.stroke();
+ // Rounded, domed crewmate suit with a broad shoulder and tapered waist.
+ const suit=ctx.createLinearGradient(-.34,-.48,.34,.49);
+ suit.addColorStop(0,'#ffffff');suit.addColorStop(.13,base);suit.addColorStop(.68,base);suit.addColorStop(1,'#172330');
+ ctx.fillStyle=suit;ctx.strokeStyle='#101827';ctx.lineWidth=.14;
+ ctx.beginPath();
+ ctx.moveTo(-.18,.43);
+ ctx.quadraticCurveTo(-.39,.4,-.4,.16);
+ ctx.lineTo(-.4,-.17);
+ ctx.quadraticCurveTo(-.4,-.49,-.12,-.53);
+ ctx.quadraticCurveTo(0,-.56,.12,-.53);
+ ctx.quadraticCurveTo(.4,-.49,.4,-.17);
+ ctx.lineTo(.4,.16);
+ ctx.quadraticCurveTo(.39,.4,.18,.43);
+ ctx.closePath();ctx.fill();ctx.stroke();
+ // Glossy blue glass visor, offset slightly toward the direction of travel.
+ const vg=ctx.createLinearGradient(-.23,-.37,.22,-.02);
+ vg.addColorStop(0,'#f1ffff');vg.addColorStop(.2,'#b9f2ff');vg.addColorStop(.58,'#62b5d0');vg.addColorStop(1,'#244d70');
+ ctx.fillStyle=vg;ctx.strokeStyle='#18364d';ctx.lineWidth=.095;
+ ctx.beginPath();ctx.ellipse(.055,-.22,.255,.17,-.08,0,TAU);ctx.fill();ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.88)';ctx.beginPath();ctx.ellipse(-.025,-.285,.105,.045,-.25,0,TAU);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.ellipse(.2,-.18,.035,.075,.3,0,TAU);ctx.fill();
+ // A small rim light makes the local player easy to identify.
+ if(isPlayer){ctx.strokeStyle='#fff5b0';ctx.lineWidth=.055;ctx.beginPath();ctx.arc(0,0,.62,0,TAU);ctx.stroke()}
+ ctx.restore();
 }
 let lt0=performance.now();
 function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-lt0)/1000||0);lt0=n;
