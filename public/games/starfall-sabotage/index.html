@@ -216,15 +216,17 @@ function draw(dt){
  drawVision(p,w,h,tile);
 }
 function drawVision(p,w,h,tile){
- ctx.save();ctx.setTransform(view.d,0,0,view.d,0,0);ctx.fillStyle='rgba(0,0,0,.94)';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='destination-out';
+ ctx.save();ctx.setTransform(view.d,0,0,view.d,0,0);
  const cx=w/2,cy=h/2,range=9.2,fov=1.92,rays=112;
- ctx.beginPath();ctx.moveTo(cx,cy);
+ // Fill the area outside the vision cone. Using an even-odd cut-out keeps
+ // the already-rendered map untouched inside the visible area.
+ ctx.beginPath();ctx.rect(0,0,w,h);ctx.moveTo(cx,cy);
  for(let i=0;i<=rays;i++){
   const a=p.h-fov/2+fov*i/rays,dx=Math.sin(a),dz=-Math.cos(a);let dist=0;
   for(;dist<range;dist+=.055){if(blocked(p.x+dx*dist,p.z+dz*dist)){dist=Math.max(0,dist-.07);break}}
   const wx=p.x+dx*dist,wz=p.z+dz*dist;ctx.lineTo(cx+(wx-p.x)*tile,cy+(wz-p.z)*tile);
  }
- ctx.closePath();ctx.fill();ctx.restore();
+ ctx.closePath();ctx.fillStyle='rgba(0,0,0,.94)';ctx.fill('evenodd');ctx.restore();
 }
 function drawBean2D(x,y,id,angle,isPlayer){
  const base=hx(COL[id][1]);ctx.save();ctx.translate(x,y);ctx.rotate(angle+Math.PI);
