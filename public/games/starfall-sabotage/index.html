@@ -209,7 +209,7 @@ function draw(dt){
  // Inked wall edges with slim metallic highlights.
  for(const [x,y] of cells)for(const d of D4)if(!fl(x+d[0],y+d[1])){const px=x+(d[0]===1?.91:d[0]===-1?.09:.5),py=y+(d[1]===1?.91:d[1]===-1?.09:.5);ctx.strokeStyle='#101b2a';ctx.lineWidth=.22;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(px-(d[1]!==0?.43:0),py-(d[0]!==0?.43:0));ctx.lineTo(px+(d[1]!==0?.43:0),py+(d[0]!==0?.43:0));ctx.stroke();ctx.strokeStyle='#b7d3df';ctx.globalAlpha=.32;ctx.lineWidth=.065;ctx.beginPath();ctx.moveTo(px-(d[1]!==0?.4:0),py-(d[0]!==0?.4:0)-.035);ctx.lineTo(px+(d[1]!==0?.4:0),py+(d[0]!==0?.4:0)-.035);ctx.stroke();ctx.globalAlpha=1}
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 .48px system-ui';ctx.fillStyle='rgba(240,249,255,.62)';RM.forEach(r=>ctx.fillText(r[0].toUpperCase(),r[1]+r[3]/2,r[2]+.55));
- for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(B[y*GW+x]){ctx.fillStyle='#101b2a';ctx.beginPath();ctx.roundRect(x+.04,y+.04,.92,.92,.15);ctx.fill();ctx.fillStyle='#8a9eae';ctx.beginPath();ctx.roundRect(x+.1,y+.08,.8,.72,.12);ctx.fill();ctx.fillStyle='rgba(255,255,255,.32)';ctx.fillRect(x+.2,y+.14,.58,.08);ctx.strokeStyle='#101b2a';ctx.lineWidth=.11;ctx.stroke()}
+ for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(B[y*GW+x]){ctx.fillStyle='#05070b';ctx.beginPath();ctx.roundRect(x+.04,y+.04,.92,.92,.15);ctx.fill();ctx.fillStyle='#080b10';ctx.beginPath();ctx.roundRect(x+.1,y+.08,.8,.72,.12);ctx.fill();ctx.fillStyle='rgba(150,170,185,.16)';ctx.fillRect(x+.2,y+.14,.58,.055);ctx.strokeStyle='#020407';ctx.lineWidth=.11;ctx.stroke()}
  RM.forEach((r,i)=>{const x=r[6]+.5,y=r[2]+.5,task=p&&p.t&&p.t.some(t=>t.r===i&&!t.d);ctx.fillStyle='#101b2a';ctx.beginPath();ctx.roundRect(x-.48,y-.39,.96,.78,.15);ctx.fill();ctx.fillStyle='#8ba9b9';ctx.beginPath();ctx.roundRect(x-.4,y-.32,.8,.62,.11);ctx.fill();ctx.fillStyle=i===3&&lights>0?'#ff5a56':task?'#ffe477':'#63d9d2';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=task?.35:.12;ctx.beginPath();ctx.roundRect(x-.29,y-.21,.58,.39,.08);ctx.fill();ctx.shadowBlur=0;if(task&&p.alive){const pulse=.17+Math.sin(clk*4+i)*.035;ctx.fillStyle='#fff3a4';ctx.strokeStyle='#493b16';ctx.lineWidth=.075;ctx.beginPath();ctx.moveTo(x,y-.8-pulse);ctx.lineTo(x+.22,y-.58-pulse);ctx.lineTo(x,y-.36-pulse);ctx.lineTo(x-.22,y-.58-pulse);ctx.closePath();ctx.fill();ctx.stroke()}});
  ctx.fillStyle='#101b2a';ctx.beginPath();ctx.arc(23.5,5.5,1.05,0,TAU);ctx.fill();ctx.fillStyle='#c9d8e2';ctx.beginPath();ctx.arc(23.5,5.5,.83,0,TAU);ctx.fill();ctx.fillStyle='#f34c4c';ctx.shadowColor='#ff5555';ctx.shadowBlur=.3;ctx.beginPath();ctx.arc(23.5,5.5,.32,0,TAU);ctx.fill();ctx.shadowBlur=0;
  bodies.forEach(b=>drawBean2D(b.x,b.z,b.id,0,true));P.forEach(q=>{if(q.alive)drawBean2D(q.x,q.z,q.id,q.h,q===p)});ctx.restore();
@@ -217,15 +217,18 @@ function draw(dt){
 }
 function drawVision(p,w,h,tile){
  ctx.save();ctx.setTransform(view.d,0,0,view.d,0,0);
- const cx=w/2,cy=h/2,range=9.2,rays=240;
- // Full 360-degree visibility, still blocked by walls and map boundaries.
+ const cx=w/2,cy=h/2,range=9.2,rays=300;
+ // Among Us-style grey fog with a soft, feathered edge around the 360-degree vision.
  ctx.beginPath();ctx.rect(0,0,w,h);ctx.moveTo(cx,cy);
  for(let i=0;i<=rays;i++){
   const a=TAU*i/rays,dx=Math.sin(a),dz=-Math.cos(a);let dist=0;
-  for(;dist<range;dist+=.055){if(blocked(p.x+dx*dist,p.z+dz*dist)){dist=Math.max(0,dist-.07);break}}
+  for(;dist<range;dist+=.04){if(blocked(p.x+dx*dist,p.z+dz*dist)){dist=Math.max(0,dist-.055);break}}
   const wx=p.x+dx*dist,wz=p.z+dz*dist;ctx.lineTo(cx+(wx-p.x)*tile,cy+(wz-p.z)*tile);
  }
- ctx.closePath();ctx.fillStyle='rgba(145,153,163,.68)';ctx.fill('evenodd');ctx.restore();
+ ctx.closePath();
+ ctx.shadowColor='rgba(125,125,125,.72)';ctx.shadowBlur=Math.max(5,tile*.85);
+ ctx.fillStyle='rgba(105,105,110,.78)';ctx.fill('evenodd');
+ ctx.shadowBlur=0;ctx.restore();
 }
 function drawBean2D(x,y,id,angle,isPlayer){
  const base=hx(COL[id][1]);ctx.save();ctx.translate(x,y);ctx.rotate(angle+Math.PI);
